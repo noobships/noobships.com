@@ -1,21 +1,22 @@
-# Next.js template
+# noobships.com
 
-This is a Next.js template with shadcn/ui.
+Open-source monochrome portfolio, writing platform, shadcn Base UI component registry, and minimal personal AI agent built by [Muhammad Salman Farooq](https://github.com/noobships).
 
-## Adding components
+## Stack
 
-To add components to your app, run the following command:
+- **Framework:** Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
+- **UI & Primitives:** Tailwind CSS v4, shadcn/ui (`base-nova` / Base UI, RTL, pointer), UI SDK (`@ui-sdk/core`, `@ui-sdk/react`)
+- **Data Visualization:** [`shadcn-echarts`](https://github.com/devs-tool/shadcn-echarts) (tree-shaken `echarts/core`)
+- **Motion & Tactile Craft:** Motion, Torph, Rolling Number, Skullet, SoundCN
+- **Personal AI Agent:** Vercel Eve + Vercel AI Gateway + Lunato + DotMatrix
+
+## Development
 
 ```bash
-npx shadcn@latest add button
+pnpm install
+pnpm dev
 ```
 
-This will place the ui components in the `components` directory.
+## License
 
-## Using components
-
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button";
-```
+MIT
