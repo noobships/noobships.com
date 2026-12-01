@@ -11,8 +11,10 @@
 # testing
 /coverage
 
-# next.js
+# next.js & eve
 /.next/
+/.eve/
+/.output/
 /out/
 
 # production
@@ -30,6 +32,7 @@ pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel

@@ -5,7 +5,7 @@ import { SITE_CONFIG } from "@/config/site"
 function SiteFooter() {
   return (
     <footer className="w-full">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 border-x border-line px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 border-x border-line px-4 pt-6 pb-24 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-foreground/80">
           {SITE_CONFIG.name}
         </p>

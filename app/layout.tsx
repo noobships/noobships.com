@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import { cn } from "cn"
 
 import { SITE_CONFIG } from "@/config/site"
+import { EveAgentDock } from "@/components/agent/eve-agent-dock"
 import { Providers } from "@/components/providers"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -44,6 +45,7 @@ export default function RootLayout({
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />
+          <EveAgentDock />
         </Providers>
       </body>
     </html>
