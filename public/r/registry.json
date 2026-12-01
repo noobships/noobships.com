@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "noobships",
+  "homepage": "https://github.com/noobships/noobships.com",
+  "items": [
+    {
+      "name": "rail-shell",
+      "type": "registry:component",
+      "title": "Rail Shell",
+      "description": "Edge-to-edge monochrome architectural rail primitives with full-bleed hairline boundaries and diagonal stripe dividers.",
+      "author": "Muhammad Salman Farooq <creativecoder.crco@gmail.com>",
+      "categories": ["layout", "architecture"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "components/rail-shell.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "shadcn-echarts",
+      "type": "registry:component",
+      "title": "Shadcn ECharts (Tree-Shaken)",
+      "description": "Tree-shaken Apache ECharts core wrapper with ResizeObserver auto-sizing, strict TypeScript options, and monochrome theme support.",
+      "author": "Muhammad Salman Farooq <creativecoder.crco@gmail.com>",
+      "categories": ["charts", "data-viz"],
+      "dependencies": ["echarts", "cn"],
+      "files": [
+        {
+          "path": "components/ui/shadcn-echarts.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "github-contributions-cover",
+      "type": "registry:component",
+      "title": "GitHub Contributions Cover",
+      "description": "Interactive 53-week monochrome GitHub contributions hero banner with RollingNumber telemetry, cached server fetcher, and keyboard-accessible cell inspection.",
+      "author": "Muhammad Salman Farooq <creativecoder.crco@gmail.com>",
+      "categories": ["portfolio", "data-viz"],
+      "dependencies": ["@kitlangton/rolling-number", "cn"],
+      "files": [
+        {
+          "path": "components/portfolio/github-cover.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "lib/github.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "eve-agent-dock",
+      "type": "registry:component",
+      "title": "Eve Agent Dock",
+      "description": "Minimal floating bottom-center composer that expands into a responsive UI SDK Drawer (centered desktop sheet, full-viewport mobile sheet) wired to Vercel Eve, Lunato, and DotMatrix.",
+      "author": "Muhammad Salman Farooq <creativecoder.crco@gmail.com>",
+      "categories": ["ai", "agents"],
+      "dependencies": [
+        "@ui-sdk/core",
+        "@ui-sdk/react",
+        "eve",
+        "lunato",
+        "lucide-react",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "components/agent/eve-agent-dock.tsx",
+          "type": "registry:component"
+        }
+      ]
+    }
+  ]
+}

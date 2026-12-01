@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "shadcn-echarts",
+  "title": "Shadcn ECharts (Tree-Shaken)",
+  "author": "Muhammad Salman Farooq <creativecoder.crco@gmail.com>",
+  "description": "Tree-shaken Apache ECharts core wrapper with ResizeObserver auto-sizing, strict TypeScript options, and monochrome theme support.",
+  "dependencies": [
+    "echarts",
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "components/ui/shadcn-echarts.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { cn } from \"cn\"\nimport * as echarts from \"echarts/core\"\nimport { LineChart, type LineSeriesOption } from \"echarts/charts\"\nimport {\n  GridComponent,\n  type GridComponentOption,\n  MarkPointComponent,\n  type MarkPointComponentOption,\n  TooltipComponent,\n  type TooltipComponentOption,\n} from \"echarts/components\"\nimport { CanvasRenderer } from \"echarts/renderers\"\n\necharts.use([\n  LineChart,\n  GridComponent,\n  TooltipComponent,\n  MarkPointComponent,\n  CanvasRenderer,\n])\n\nexport type ShadcnEChartsOption = echarts.ComposeOption<\n  | LineSeriesOption\n  | GridComponentOption\n  | TooltipComponentOption\n  | MarkPointComponentOption\n>\n\ninterface ShadcnEChartsProps {\n  option: ShadcnEChartsOption\n  className?: string\n  onPointSelect?: (dataIndex: number) => void\n  onPointHover?: (dataIndex: number) => void\n}\n\nfunction ShadcnECharts({\n  option,\n  className,\n  onPointSelect,\n  onPointHover,\n}: ShadcnEChartsProps) {\n  const containerRef = React.useRef<HTMLDivElement | null>(null)\n  const instanceRef = React.useRef<echarts.ECharts | null>(null)\n  const onSelectRef = React.useRef(onPointSelect)\n  const onHoverRef = React.useRef(onPointHover)\n\n  React.useEffect(() => {\n    onSelectRef.current = onPointSelect\n    onHoverRef.current = onPointHover\n  }, [onPointSelect, onPointHover])\n\n  React.useEffect(() => {\n    const el = containerRef.current\n    if (!el) return\n\n    const chart = echarts.init(el, undefined, { renderer: \"canvas\" })\n    instanceRef.current = chart\n\n    const handleClick = (params: { dataIndex?: number }) => {\n      if (typeof params.dataIndex === \"number\") {\n        onSelectRef.current?.(params.dataIndex)\n      }\n    }\n\n    const handleMouseOver = (params: { dataIndex?: number }) => {\n      if (typeof params.dataIndex === \"number\") {\n        onHoverRef.current?.(params.dataIndex)\n      }\n    }\n\n    chart.on(\"click\", handleClick)\n    chart.on(\"mouseover\", handleMouseOver)\n\n    const resizeObserver = new ResizeObserver(() => {\n      chart.resize()\n    })\n    resizeObserver.observe(el)\n\n    return () => {\n      resizeObserver.disconnect()\n      chart.off(\"click\", handleClick)\n      chart.off(\"mouseover\", handleMouseOver)\n      chart.dispose()\n      instanceRef.current = null\n    }\n  }, [])\n\n  React.useEffect(() => {\n    instanceRef.current?.setOption(option, { notMerge: true })\n  }, [option])\n\n  return (\n    <div\n      ref={containerRef}\n      data-slot=\"shadcn-echarts\"\n      className={cn(\"h-56 w-full sm:h-64\", className)}\n    />\n  )\n}\n\nexport { ShadcnECharts }\n",
+      "type": "registry:component"
+    }
+  ],
+  "categories": [
+    "charts",
+    "data-viz"
+  ],
+  "type": "registry:component"
+}

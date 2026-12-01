@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rail-shell",
+  "title": "Rail Shell",
+  "author": "Muhammad Salman Farooq <creativecoder.crco@gmail.com>",
+  "description": "Edge-to-edge monochrome architectural rail primitives with full-bleed hairline boundaries and diagonal stripe dividers.",
+  "dependencies": [
+    "cn"
+  ],
+  "files": [
+    {
+      "path": "components/rail-shell.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"cn\"\n\nfunction RailContainer({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"rail-container\"\n      className={cn(\"mx-auto w-full max-w-3xl border-x border-line\", className)}\n      {...props}\n    />\n  )\n}\n\nfunction Panel({ className, ...props }: React.ComponentProps<\"section\">) {\n  return (\n    <section\n      data-slot=\"panel\"\n      className={cn(\"screen-line-bottom\", className)}\n      {...props}\n    />\n  )\n}\n\nfunction PanelHeader({ className, ...props }: React.ComponentProps<\"header\">) {\n  return (\n    <header\n      data-slot=\"panel-header\"\n      className={cn(\n        \"screen-line-bottom flex items-baseline justify-between gap-4 px-4 py-3 sm:px-6\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction PanelTitle({\n  className,\n  ...props\n}: React.ComponentProps<\"h2\">) {\n  return (\n    <h2\n      data-slot=\"panel-title\"\n      className={cn(\n        \"font-heading text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-[26px]\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction RailDivider({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"rail-divider\"\n      aria-hidden=\"true\"\n      className={cn(\"stripe-divider screen-line-bottom w-full\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { RailContainer, Panel, PanelHeader, PanelTitle, RailDivider }\n",
+      "type": "registry:component"
+    }
+  ],
+  "categories": [
+    "layout",
+    "architecture"
+  ],
+  "type": "registry:component"
+}

@@ -44,6 +44,9 @@ importers:
       motion:
         specifier: ^14.14.0
         version: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      motion-panels:
+        specifier: ^0.7.1
+        version: 0.7.1(motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.16)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2359,6 +2362,16 @@ packages:
 
   motion-dom@14.14.0:
     resolution: {integrity: sha512-IAxcKhYkuQA2W0Tlx1AvVgImfqEoF3/t3IovbPQJlYkefmGsmrXjn967lMII5VmFmLpQEab4+ZkHo/ijJ4Esig==}
+
+  motion-panels@0.7.1:
+    resolution: {integrity: sha512-NankirsQWZoRRBfrQxkPaJ4AgJM0InSwBHjKBEi48OruWhTnLFOxKIA44LcLiH/3drczCiRdW76v3F5Kuu931A==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      motion: '>=12'
+      react: '>=18'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   motion-utils@14.7.0:
     resolution: {integrity: sha512-woO0/Nb7ys75f94fjvQi/6leiHGvZUYkeHUPEZ3vxsV+9OpEVhkxp01x8MlRwX0zt31EqgXsKDAoBoJLC148Tw==}
@@ -5367,6 +5380,12 @@ snapshots:
   motion-dom@14.14.0:
     dependencies:
       motion-utils: 14.7.0
+
+  motion-panels@0.7.1(motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+    dependencies:
+      motion: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    optionalDependencies:
+      react: 19.3.1
 
   motion-utils@14.7.0: {}
 

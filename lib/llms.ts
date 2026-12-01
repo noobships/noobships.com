@@ -44,6 +44,7 @@ export function renderLlmsIndex(): string {
 
 - [About & Core Principle](${absoluteUrl("/about.md")}): Bio, philosophy, stack, achievements, and career trajectory.
 - [Projects](${absoluteUrl("/projects.md")}): Shipped products and open-source work (ReacherX, shadcn-echarts, Astra 2.0, AI Graphs).
+- [Component Registry](${absoluteUrl("/registry.md")}): Installable shadcn Base UI and UI SDK components (\`/r/registry.json\`).
 - [Experience](${absoluteUrl("/experience.md")}): Full career history across ReacherX, ImagineArt / Vyro / Chatly, GYB Commerce, and DNDEV.
 - [Writing Index](${absoluteUrl("/writing.md")}): All essays and technical writing.
 - [RSS Feed](${absoluteUrl("/rss")}): Subscribe to new writing.
