@@ -2,13 +2,14 @@ import * as React from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, FileText } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 
 import { SITE_CONFIG } from "@/config/site"
 import { BLOG_POSTS, getPostBySlug } from "@/data/posts"
 import { absoluteUrl } from "@/lib/site-url"
 import { ArticleBlocks, slugifyHeading } from "@/components/article-blocks"
 import { AskEveButton } from "@/components/ask-eve-button"
+import { MarkdownIcon } from "@/components/brand-icons"
 import { JsonLd } from "@/components/json-ld"
 import { StructuredFrame } from "@/components/rail-shell"
 import {
@@ -126,11 +127,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
               </h1>
             </div>
 
-            <p className="mx-auto max-w-[54ch] px-5 pt-6 text-center text-[15px] leading-[1.65] text-muted-foreground sm:px-7">
-              {post.summary}
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 px-5 sm:px-7">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2 px-5 sm:px-7">
               <AskEveButton
                 prompt={`Give me a crisp TL;DR summary and key takeaways of this essay ("${post.title}").`}
               >
@@ -138,9 +135,9 @@ export default async function BlogPostPage({ params }: PostPageProps) {
               </AskEveButton>
               <a
                 href={`/writing/${post.slug}.md`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-background px-3 text-[12.5px] font-medium text-muted-foreground transition-colors hover:border-foreground/35 hover:bg-accent/60 hover:text-foreground"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-transparent px-3.5 text-[12.5px] font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
               >
-                <FileText className="size-3.5" />
+                <MarkdownIcon className="size-4" />
                 <span>Markdown</span>
               </a>
             </div>

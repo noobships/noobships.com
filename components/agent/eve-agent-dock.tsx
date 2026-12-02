@@ -339,7 +339,12 @@ function EveAgentDock() {
           </div>
 
           {/* Quiet monochrome header */}
-          <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5">
+          <div
+            className={cn(
+              "flex items-center justify-between px-4 py-3 sm:px-5",
+              hasMessages && "border-b border-line"
+            )}
+          >
             <div className="flex items-center gap-2.5">
               <DotmSquare3
                 size={15}
@@ -514,7 +519,7 @@ function EveAgentDock() {
           {/* Bottom composer inside sheet */}
           <form
             onSubmit={handleFormSubmit}
-            className="border-t border-line p-3 sm:p-3.5"
+            className={cn("p-3 sm:p-3.5", hasMessages && "border-t border-line")}
           >
             <div className="flex items-center gap-2 rounded-full border border-line bg-background ps-4 pe-1.5 py-1.5 transition-colors focus-within:border-foreground/40">
               <input

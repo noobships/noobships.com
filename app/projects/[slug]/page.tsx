@@ -1,14 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ArrowUpRight, FileText } from "lucide-react"
+import { ArrowLeft, ArrowUpRight } from "lucide-react"
 
 import { SITE_CONFIG } from "@/config/site"
 import { PROJECTS, getProjectBySlug } from "@/data/profile"
 import { absoluteUrl } from "@/lib/site-url"
 import { ArticleBlocks, slugifyHeading } from "@/components/article-blocks"
 import { AskEveButton } from "@/components/ask-eve-button"
-import { getStackItemIcon } from "@/components/brand-icons"
+import { MarkdownIcon, getStackItemIcon } from "@/components/brand-icons"
 import { JsonLd } from "@/components/json-ld"
 import { ProjectMark } from "@/components/portfolio/project-mark"
 import { StructuredFrame } from "@/components/rail-shell"
@@ -133,11 +133,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               </h1>
             </div>
 
-            <p className="mx-auto max-w-[54ch] px-5 pt-6 text-center text-[15px] leading-[1.65] text-muted-foreground sm:px-7">
-              {project.tagline}
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 px-5 sm:px-7">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2 px-5 sm:px-7">
               <AskEveButton
                 prompt={`Give me a crisp breakdown and key highlights of this project ("${project.name}").`}
               >
@@ -149,7 +145,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-background px-3 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/35 hover:bg-accent/60"
+                  className="inline-flex h-8 items-center gap-1 rounded-full border border-line bg-transparent px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/40"
                 >
                   <span>{link.label}</span>
                   <ArrowUpRight className="size-3.5 text-muted-foreground" />
@@ -157,9 +153,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               ))}
               <a
                 href={`/projects/${project.id}.md`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-background px-3 text-[12.5px] font-medium text-muted-foreground transition-colors hover:border-foreground/35 hover:bg-accent/60 hover:text-foreground"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-transparent px-3.5 text-[12.5px] font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
               >
-                <FileText className="size-3.5" />
+                <MarkdownIcon className="size-4" />
                 <span>Markdown</span>
               </a>
             </div>

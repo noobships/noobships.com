@@ -59,17 +59,12 @@ export default function WritingIndexPage() {
                 className="transition-colors group-hover:border-foreground/30"
               />
 
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="space-y-0.5">
-                  <h1 className="text-[17px] font-medium tracking-[-0.015em] text-foreground group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4">
-                    {post.title}
-                  </h1>
-                  <p className="text-[13px] text-muted-foreground tabular-nums">
-                    {post.date} · {post.readingTime}
-                  </p>
-                </div>
-                <p className="text-[14.5px] leading-[1.68] text-muted-foreground">
-                  {post.summary}
+              <div className="min-w-0 flex-1 space-y-1">
+                <h1 className="text-[18px] font-medium tracking-[-0.02em] text-foreground group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4">
+                  {post.title}
+                </h1>
+                <p className="text-[13px] text-muted-foreground tabular-nums">
+                  {post.date} · {post.readingTime}
                 </p>
               </div>
             </Link>

@@ -23,7 +23,7 @@ function AskEveButton({
         )
       }}
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-line bg-background px-3 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/35 hover:bg-accent/60",
+        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-full bg-foreground px-3.5 text-[12.5px] font-medium text-background transition-opacity hover:opacity-85",
         className
       )}
     >

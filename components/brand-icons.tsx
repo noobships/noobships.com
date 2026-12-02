@@ -63,6 +63,26 @@ export function MicrosoftIcon(props: IconProps) {
   )
 }
 
+export function MarkdownIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <rect
+        x="2"
+        y="4.5"
+        width="20"
+        height="15"
+        rx="2.25"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+      <path
+        d="M5.75 15.25V8.75h1.6l1.9 2.6 1.9-2.6h1.6v6.5h-1.6v-3.7l-1.9 2.5-1.9-2.5v3.7h-1.6Zm10.8 0-2.6-3h1.75V8.75h1.7v3.5h1.75l-2.6 3Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+
 export function ReacherXIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" {...props}>
