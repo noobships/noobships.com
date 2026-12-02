@@ -124,7 +124,7 @@ function ProfileHeader() {
       {/* Breathable 2-column overview metadata */}
       <div className="grid grid-cols-1 gap-x-8 gap-y-3 border-b border-line px-5 py-5 text-[14px] sm:grid-cols-2 sm:px-7">
         <div className="flex items-center gap-3">
-          <ReacherXIcon className="size-4.5 shrink-0" />
+          <ReacherXIcon className="size-4.5 shrink-0 text-muted-foreground" />
           <span className="text-muted-foreground">
             Founder at{" "}
             <a

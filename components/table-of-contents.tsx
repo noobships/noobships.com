@@ -217,35 +217,4 @@ function TableOfContents({
   )
 }
 
-function MobileTocBar({ items }: { items: readonly TocItem[] }) {
-  const { activeId, scrollToItem } = useTocScrollSpy(items)
-
-  return (
-    <nav
-      aria-label="Sections"
-      className="no-scrollbar sticky top-(--header-height) z-20 flex items-center gap-4 overflow-x-auto border-b border-line bg-background/92 px-5 py-2.5 text-[13px] backdrop-blur-md min-[1160px]:hidden sm:px-7"
-    >
-      {items.map((item) => {
-        const isActive = activeId === item.id
-        return (
-          <a
-            key={item.id}
-            href={`#${item.id}`}
-            aria-current={isActive ? "location" : undefined}
-            onClick={(event) => scrollToItem(event, item.id)}
-            className={cn(
-              "shrink-0 whitespace-nowrap transition-colors",
-              isActive
-                ? "font-medium text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {item.label}
-          </a>
-        )
-      })}
-    </nav>
-  )
-}
-
-export { TableOfContents, MobileTocBar }
+export { TableOfContents }

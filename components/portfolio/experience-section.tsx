@@ -1,38 +1,29 @@
 import { EXPERIENCES } from "@/data/profile"
-import { ReacherXIcon } from "@/components/brand-icons"
+import {
+  DndevIcon,
+  GybCommerceIcon,
+  ImagineArtIcon,
+  ReacherXIcon,
+} from "@/components/brand-icons"
 import {
   SectionBlock,
   SectionHeader,
   SectionTitle,
 } from "@/components/rail-shell"
 
-const COMPANY_LOGOS: Record<string, { src: string; alt: string }> = {
-  ImagineArt: { src: "/logos/imagineart.jpg", alt: "ImagineArt" },
-  "GYB Commerce": { src: "/logos/gyb.jpg", alt: "GYB Commerce" },
-  DNDEV: { src: "/logos/dndev.jpg", alt: "DNDEV" },
-}
-
 function CompanyLogo({ company }: { company: string }) {
-  if (company === "ReacherX") {
-    return (
-      <div className="mt-0.5 size-7 shrink-0 overflow-hidden rounded-md">
-        <ReacherXIcon className="size-full" />
-      </div>
-    )
-  }
-
-  const logo = COMPANY_LOGOS[company]
-  if (!logo) return null
-
   return (
-    /* eslint-disable-next-line @next/next/no-img-element */
-    <img
-      src={logo.src}
-      alt={logo.alt}
-      width={28}
-      height={28}
-      className="mt-0.5 size-7 shrink-0 rounded-md border border-line object-cover grayscale transition-[filter] duration-300 group-hover/company:grayscale-0"
-    />
+    <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-line bg-background text-foreground">
+      {company === "ReacherX" ? (
+        <ReacherXIcon className="size-6" />
+      ) : company === "ImagineArt" ? (
+        <ImagineArtIcon className="size-5.5" />
+      ) : company === "GYB Commerce" ? (
+        <GybCommerceIcon className="size-7" />
+      ) : (
+        <DndevIcon className="size-7" />
+      )}
+    </div>
   )
 }
 
@@ -49,7 +40,7 @@ function ExperienceSection() {
             key={company.company}
             className="group/company px-5 py-6 sm:px-7"
           >
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-3.5">
               <CompanyLogo company={company.company} />
               <div className="min-w-0 space-y-0.5">
                 <h3 className="text-[17px] font-medium tracking-[-0.02em] leading-snug text-foreground">
@@ -67,19 +58,19 @@ function ExperienceSection() {
                 return (
                   <div
                     key={`${company.company}-${role.title}`}
-                    className="relative flex items-start gap-3"
+                    className="relative flex items-start gap-3.5"
                   >
                     {hasNext ? (
                       <span
                         aria-hidden="true"
-                        className="absolute top-3 -bottom-8 start-[13.5px] w-px bg-line"
+                        className="absolute top-3 -bottom-8 start-[15.5px] w-px bg-line"
                       />
                     ) : null}
 
-                    {/* Clean minimal timeline point aligned directly under the 28px company logo */}
+                    {/* Clean minimal timeline point aligned directly under the 32px company mark */}
                     <div
                       aria-hidden="true"
-                      className="relative z-10 flex w-7 shrink-0 justify-center pt-[7px]"
+                      className="relative z-10 flex w-8 shrink-0 justify-center pt-[7px]"
                     >
                       <span className="size-[7px] rounded-full bg-foreground/75 ring-4 ring-background" />
                     </div>

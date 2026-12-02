@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 import { BLOG_POSTS } from "@/data/posts"
+import { AskEveButton } from "@/components/ask-eve-button"
 import { EditorialCover } from "@/components/editorial-cover"
 import {
   SectionBlock,
@@ -49,25 +50,39 @@ export default function WritingIndexPage() {
 
         <div className="divide-y divide-line">
           {BLOG_POSTS.map((post) => (
-            <Link
+            <article
               key={post.slug}
-              href={`/writing/${post.slug}`}
-              className="group flex flex-col gap-5 px-5 py-6 transition-colors hover:bg-accent/40 sm:flex-row sm:items-center sm:px-7"
+              className="group relative flex flex-col gap-5 px-5 py-6 transition-colors hover:bg-accent/40 sm:flex-row sm:items-stretch sm:px-7"
             >
               <EditorialCover
                 lines={post.coverLines}
                 className="transition-colors group-hover:border-foreground/30"
               />
 
-              <div className="min-w-0 flex-1 space-y-1">
-                <h1 className="text-[18px] font-medium tracking-[-0.02em] text-foreground group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4">
-                  {post.title}
-                </h1>
-                <p className="text-[13px] text-muted-foreground tabular-nums">
-                  {post.date} · {post.readingTime}
-                </p>
+              <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 py-0.5">
+                <div className="space-y-1">
+                  <h1 className="text-[18px] font-medium tracking-[-0.02em] text-foreground">
+                    <Link
+                      href={`/writing/${post.slug}`}
+                      className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4"
+                    >
+                      {post.title}
+                    </Link>
+                  </h1>
+                  <p className="text-[13px] text-muted-foreground tabular-nums">
+                    {post.date} · {post.readingTime}
+                  </p>
+                </div>
+
+                <div className="relative z-10">
+                  <AskEveButton
+                    prompt={`Give me a crisp TL;DR summary and key takeaways of Salman's essay "${post.title}" (slug: ${post.slug}).`}
+                  >
+                    Ask Agent
+                  </AskEveButton>
+                </div>
               </div>
-            </Link>
+            </article>
           ))}
         </div>
       </SectionBlock>

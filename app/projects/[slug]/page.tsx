@@ -12,11 +12,7 @@ import { MarkdownIcon, getStackItemIcon } from "@/components/brand-icons"
 import { JsonLd } from "@/components/json-ld"
 import { ProjectMark } from "@/components/portfolio/project-mark"
 import { StructuredFrame } from "@/components/rail-shell"
-import {
-  MobileTocBar,
-  TableOfContents,
-  type TocItem,
-} from "@/components/table-of-contents"
+import { TableOfContents, type TocItem } from "@/components/table-of-contents"
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>
@@ -102,8 +98,6 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           </div>
         }
       >
-        <MobileTocBar items={tocItems} />
-
         <div className="border-b border-line px-5 py-3 min-[1160px]:hidden sm:px-7">
           <Link
             href="/#projects"
@@ -117,11 +111,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         <article id="top" className="flex-1">
           <header className="border-b border-line pt-8 pb-7 sm:pt-11 sm:pb-9">
             <div className="mb-5 flex flex-col items-center gap-3">
-              <ProjectMark
-                id={project.id}
-                grayscaleHover={false}
-                className="size-10"
-              />
+              <ProjectMark id={project.id} className="size-10" />
               <p className="text-center text-[13px] text-muted-foreground tabular-nums">
                 {project.year} · {project.readingTime}
               </p>

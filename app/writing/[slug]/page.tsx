@@ -12,11 +12,7 @@ import { AskEveButton } from "@/components/ask-eve-button"
 import { MarkdownIcon } from "@/components/brand-icons"
 import { JsonLd } from "@/components/json-ld"
 import { StructuredFrame } from "@/components/rail-shell"
-import {
-  MobileTocBar,
-  TableOfContents,
-  type TocItem,
-} from "@/components/table-of-contents"
+import { TableOfContents, type TocItem } from "@/components/table-of-contents"
 
 interface PostPageProps {
   params: Promise<{ slug: string }>
@@ -98,8 +94,6 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           </div>
         }
       >
-        <MobileTocBar items={tocItems} />
-
         <div className="border-b border-line px-5 py-3 min-[1160px]:hidden sm:px-7">
           <Link
             href="/writing"

@@ -7,11 +7,7 @@ import { ProjectsSection } from "@/components/portfolio/projects-section"
 import { StackAndAchievementsSection } from "@/components/portfolio/stack-achievements-section"
 import { WritingSection } from "@/components/portfolio/writing-section"
 import { SectionDivider, StructuredFrame } from "@/components/rail-shell"
-import {
-  MobileTocBar,
-  TableOfContents,
-  type TocItem,
-} from "@/components/table-of-contents"
+import { TableOfContents, type TocItem } from "@/components/table-of-contents"
 
 const HOME_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -37,7 +33,6 @@ export default function HomePage() {
       <StructuredFrame
         sidebar={<TableOfContents items={HOME_TOC} size="home" />}
       >
-        <MobileTocBar items={HOME_TOC} />
         <GitHubCoverSection />
         <ProfileHeader />
         <SectionDivider />
