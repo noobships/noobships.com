@@ -46,15 +46,12 @@ function StackAndAchievementsSection() {
         </SectionHeader>
 
         <div className="divide-y divide-line">
-          {STACK_GROUPS.map((group, groupIdx) => (
+          {STACK_GROUPS.map((group) => (
             <div
               key={group.label}
-              className="grid grid-cols-1 sm:grid-cols-[210px_1fr]"
+              className="grid grid-cols-1 sm:grid-cols-[190px_1fr]"
             >
-              <div className="flex items-center gap-2.5 border-b border-line px-5 py-4 text-[14px] font-medium text-foreground sm:border-e sm:border-b-0 sm:px-7">
-                <span className="font-mono text-[12px] text-muted-foreground tabular-nums">
-                  {String(groupIdx + 1).padStart(2, "0")}
-                </span>
+              <div className="flex items-center border-b border-line px-5 py-4 text-[14px] font-medium text-foreground sm:border-e sm:border-b-0 sm:px-7">
                 <span>{group.label}</span>
               </div>
 

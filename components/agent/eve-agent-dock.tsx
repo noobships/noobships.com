@@ -217,7 +217,7 @@ function EveAgentDock() {
               aria-hidden="true"
               className="flex size-6.5 shrink-0 items-center justify-center rounded-full border border-line bg-background text-foreground"
             >
-              <DotmSquare3 size={13} dotSize={2} speed={1.85} />
+              <DotmSquare3 size={13} dotSize={2} animated={isBusy} />
             </div>
 
             <input
@@ -302,7 +302,8 @@ function EveAgentDock() {
               <DotmSquare3
                 size={15}
                 dotSize={2.2}
-                speed={isBusy ? 1.15 : 2.2}
+                animated={isBusy}
+                speed={1.15}
               />
 
               <DrawerTitle className="text-[14px] font-medium tracking-tight text-foreground">

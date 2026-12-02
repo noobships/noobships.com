@@ -459,7 +459,7 @@ const STACK_ICON_MAP: Record<string, React.ComponentType<IconProps>> = {
   "v0 by Vercel": V0Icon,
   "shadcn/ui": ShadcnIcon,
   "Base UI": BaseUIIcon,
-  "UI SDK": UiSdkIcon,
+  "UI SDK": VercelIcon,
   TypeScript: TypeScriptIcon,
   Python: PythonIcon,
   React: ReactIcon,

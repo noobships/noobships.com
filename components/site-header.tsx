@@ -6,7 +6,7 @@ import { Moon, Sun, Volume2, VolumeX } from "lucide-react"
 import { useTheme } from "next-themes"
 
 import { SITE_CONFIG } from "@/config/site"
-import { GitHubIcon, XIcon } from "@/components/brand-icons"
+import { GitHubIcon, LinkedInIcon, XIcon } from "@/components/brand-icons"
 import { useAppSound } from "@/components/sound-provider"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
@@ -98,6 +98,23 @@ function SiteHeader() {
               <XIcon className="size-3.5" />
             </TooltipTrigger>
             <TooltipContent>{SITE_CONFIG.xHandle}</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <a
+                  href={SITE_CONFIG.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="inline-flex size-7 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
+                />
+              }
+            >
+              <LinkedInIcon className="size-3.5" />
+            </TooltipTrigger>
+            <TooltipContent>LinkedIn</TooltipContent>
           </Tooltip>
 
           <Tooltip>

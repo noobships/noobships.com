@@ -2,25 +2,12 @@
 
 import * as React from "react"
 import { RollingNumber } from "@kitlangton/rolling-number/react"
-import {
-  ArrowUpRight,
-  Check,
-  Clock,
-  Copy,
-  Mail,
-  MapPin,
-} from "lucide-react"
+import { Check, Clock, Copy, Mail, MapPin } from "lucide-react"
 import { TextMorph } from "torph/react"
 
 import { SITE_CONFIG } from "@/config/site"
 import { BIO_PARAGRAPHS, TAGLINES } from "@/data/profile"
-import {
-  GitHubIcon,
-  LinkedInIcon,
-  ShadcnEChartsIcon,
-  VerifiedBadgeIcon,
-  XIcon,
-} from "@/components/brand-icons"
+import { VerifiedBadgeIcon } from "@/components/brand-icons"
 import { SectionBlock } from "@/components/rail-shell"
 import { useAppSound } from "@/components/sound-provider"
 import { Button } from "@/components/ui/button"
@@ -203,83 +190,16 @@ function ProfileHeader() {
         </div>
       </div>
 
-      {/* Bio + Monochrome social strip */}
-      <div className="space-y-5 px-5 py-6 sm:px-7">
-        <div className="space-y-3 text-[15px] leading-[1.7] text-muted-foreground">
-          {BIO_PARAGRAPHS.map((paragraph, index) => (
-            <p
-              key={index}
-              className={index === 0 ? "text-foreground/90" : undefined}
-            >
-              {paragraph}
-            </p>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          <a
-            href={SITE_CONFIG.xUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-8 items-center gap-2 rounded-md border border-line bg-background px-3 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/45"
+      {/* Bio */}
+      <div className="space-y-3 px-5 py-6 text-[15px] leading-[1.7] text-muted-foreground sm:px-7">
+        {BIO_PARAGRAPHS.map((paragraph, index) => (
+          <p
+            key={index}
+            className={index === 0 ? "text-foreground/90" : undefined}
           >
-            <XIcon className="size-3.5 shrink-0 text-muted-foreground" />
-            <span>X</span>
-            <ArrowUpRight className="size-3 text-muted-foreground" />
-          </a>
-
-          <a
-            href={SITE_CONFIG.linkedinUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-8 items-center gap-2 rounded-md border border-line bg-background px-3 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/45"
-          >
-            <LinkedInIcon className="size-3.5 shrink-0 text-muted-foreground" />
-            <span>LinkedIn</span>
-            <ArrowUpRight className="size-3 text-muted-foreground" />
-          </a>
-
-          <a
-            href={SITE_CONFIG.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-8 items-center gap-2 rounded-md border border-line bg-background px-3 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/45"
-          >
-            <GitHubIcon className="size-3.5 shrink-0 text-muted-foreground" />
-            <span>GitHub</span>
-            <ArrowUpRight className="size-3 text-muted-foreground" />
-          </a>
-
-          <a
-            href="https://reacherx.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-8 items-center gap-2 rounded-md border border-line bg-background px-3 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/45"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logos/reacherx.jpg"
-              alt=""
-              aria-hidden="true"
-              width={14}
-              height={14}
-              className="size-3.5 shrink-0 rounded-[3px] object-cover grayscale"
-            />
-            <span>ReacherX</span>
-            <ArrowUpRight className="size-3 text-muted-foreground" />
-          </a>
-
-          <a
-            href="https://github.com/devs-tool/shadcn-echarts"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-8 items-center gap-2 rounded-md border border-line bg-background px-3 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/45"
-          >
-            <ShadcnEChartsIcon className="size-3.5 shrink-0 text-muted-foreground" />
-            <span>shadcn-echarts</span>
-            <ArrowUpRight className="size-3 text-muted-foreground" />
-          </a>
-        </div>
+            {paragraph}
+          </p>
+        ))}
       </div>
     </SectionBlock>
   )

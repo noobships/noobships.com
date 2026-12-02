@@ -111,7 +111,7 @@ export const CURVE_MILESTONES: CurveMilestone[] = [
     period: "2026",
     score: 56,
     title: "AI Product & Internal Tooling",
-    org: "ImagineArt · Vyro · Chatly",
+    org: "ImagineArt (formerly Vyro)",
     delta: "AI-Native",
     summary:
       "Shipped AI Graphs for Chatly, built Astra 2.0 internal analytics, and earned Microsoft Certified: Azure AI Engineer Associate.",
@@ -152,9 +152,8 @@ export const PROJECTS: ProjectItem[] = [
     name: "shadcn-echarts",
     tagline: "Open-source Apache ECharts component library for shadcn/ui",
     description:
-      "Composable, theme-aware Apache ECharts wrappers built for shadcn/ui with native dark/light mode and TypeScript support. Powers the Upward Curve chart right on this page.",
+      "Composable, theme-aware Apache ECharts wrappers built for shadcn/ui with native dark/light mode and TypeScript support.",
     year: "2025 – Present",
-    highlight: "Powers this site",
     metrics: ["~300 weekly npm downloads"],
     tags: ["React", "TypeScript", "Apache ECharts", "shadcn/ui"],
     links: [
@@ -212,9 +211,9 @@ export const EXPERIENCES: ExperienceCompany[] = [
     ],
   },
   {
-    company: "ImagineArt · Vyro · Chatly",
+    company: "ImagineArt",
     period: "Jan 2026 – Jun 2026",
-    location: "Islamabad / Remote",
+    location: "Islamabad / Remote · formerly Vyro",
     roles: [
       {
         title: "Internal Tooling (Chatly)",
@@ -227,12 +226,12 @@ export const EXPERIENCES: ExperienceCompany[] = [
         skills: ["Agentic AI", "Internal Tooling", "Multi-Agent Workflows"],
       },
       {
-        title: "Product Manager (ImagineArt / Vyro / Chatly)",
+        title: "Product Manager",
         period: "Jan 2026 – Jun 2026",
         type: "Full-time",
         location: "Islamabad, Hybrid",
         highlights: [
-          "Shipped AI Graphs, a generative UI charting feature for Chatly, alongside core product releases.",
+          "Shipped AI Graphs, a generative UI charting feature for Chatly, alongside core product releases across ImagineArt and Chatly.",
           "Built Astra 2.0, an internal AI analytics platform letting employees generate custom dashboards.",
         ],
         skills: ["Product Engineering", "Generative UI", "New Product Release"],
@@ -268,18 +267,18 @@ export const EXPERIENCES: ExperienceCompany[] = [
     ],
   },
   {
-    company: "DNDEV & Upwork",
+    company: "DNDEV",
     period: "Jun 2022 – Present",
     location: "Remote",
     current: true,
     roles: [
       {
-        title: "Co-Founder & Freelance Product Designer / Software Engineer",
+        title: "Co-Founder & Independent Product Designer / Engineer",
         period: "Jun 2022 – Present",
         type: "Self-employed",
         location: "Remote",
         highlights: [
-          "Delivered end-to-end product design and full-stack engineering for 5–10 international clients, earning repeat business and referrals.",
+          "Delivered end-to-end product design and full-stack engineering for 5–10 international clients across DNDEV and Upwork, earning repeat business and referrals.",
         ],
         skills: ["Product Design", "Next.js", "TypeScript", "Client Delivery"],
       },
@@ -289,24 +288,26 @@ export const EXPERIENCES: ExperienceCompany[] = [
 
 export const STACK_GROUPS = [
   {
-    label: "Design & Craft",
+    label: "Design",
+    items: ["Figma", "Paper", "Design Systems", "v0 by Vercel"],
+  },
+  {
+    label: "Frontend & UI",
     items: [
-      "Design Systems",
-      "Figma",
-      "Paper",
-      "v0 by Vercel",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Tailwind CSS",
       "shadcn/ui",
       "Base UI",
       "UI SDK",
+      "Motion",
+      "Apache ECharts",
     ],
   },
   {
-    label: "Languages & Frontend",
-    items: ["TypeScript", "Python", "React", "Next.js", "Tailwind CSS", "Motion"],
-  },
-  {
     label: "Backend & Data",
-    items: ["Convex", "Supabase", "Hono", "pgvector", "Apache ECharts"],
+    items: ["Python", "Convex", "Supabase", "Hono", "pgvector"],
   },
   {
     label: "AI & Agents",

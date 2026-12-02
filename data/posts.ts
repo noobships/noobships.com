@@ -44,7 +44,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
       {
         type: "p",
-        text: "That is why I put an upward curve right on the homepage of this site. It is not a vanity chart. It is a public constraint. Every chapter has to earn a higher point than the one before it.",
+        text: "That is why I keep this standard front and center on the homepage of this site. It is a public constraint. Every chapter has to earn a higher bar than the one before it.",
       },
       {
         type: "h2",

@@ -1,7 +1,6 @@
 import Link from "next/link"
 
 import { SITE_CONFIG } from "@/config/site"
-import { SiteFooterWordmark } from "@/components/site-footer-wordmark"
 
 function SiteFooter() {
   return (
@@ -22,20 +21,17 @@ function SiteFooter() {
             <p className="text-[12.5px] text-muted-foreground">Index</p>
             <nav
               aria-label="Site index"
-              className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13.5px] text-foreground"
+              className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13.5px] text-foreground"
             >
-              <Link
-                href="/writing"
-                className="link-underline"
-              >
+              <Link href="/writing" className="link-underline w-fit">
                 Writing
               </Link>
-              <a href="/rss" className="link-underline">
+              <a href="/rss" className="link-underline w-fit">
                 RSS
               </a>
               <a
                 href="/llms.txt"
-                className="link-underline font-mono text-[13px]"
+                className="link-underline w-fit font-mono text-[13px]"
               >
                 llms.txt
               </a>
@@ -43,7 +39,7 @@ function SiteFooter() {
                 href="https://github.com/noobships/noobships.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-underline"
+                className="link-underline w-fit"
               >
                 Source
               </a>
@@ -54,13 +50,13 @@ function SiteFooter() {
             <p className="text-[12.5px] text-muted-foreground">Elsewhere</p>
             <nav
               aria-label="Social links"
-              className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13.5px] text-foreground"
+              className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13.5px] text-foreground"
             >
               <a
                 href={SITE_CONFIG.xUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-underline"
+                className="link-underline w-fit"
               >
                 X
               </a>
@@ -68,7 +64,7 @@ function SiteFooter() {
                 href={SITE_CONFIG.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-underline"
+                className="link-underline w-fit"
               >
                 GitHub
               </a>
@@ -76,13 +72,13 @@ function SiteFooter() {
                 href={SITE_CONFIG.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-underline"
+                className="link-underline w-fit"
               >
                 LinkedIn
               </a>
               <a
                 href={`mailto:${SITE_CONFIG.email}`}
-                className="link-underline"
+                className="link-underline w-fit"
               >
                 Email
               </a>
@@ -90,7 +86,14 @@ function SiteFooter() {
           </div>
         </div>
 
-        <SiteFooterWordmark />
+        <div className="select-none overflow-hidden px-5 pt-8 pb-24 sm:px-7 sm:pt-10">
+          <p
+            aria-hidden="true"
+            className="text-center text-[clamp(3.6rem,13.5vw,7.4rem)] font-medium tracking-[-0.055em] leading-[0.86] text-foreground/[0.07] transition-colors duration-300 hover:text-foreground/[0.12]"
+          >
+            {SITE_CONFIG.handle}
+          </p>
+        </div>
       </div>
     </footer>
   )

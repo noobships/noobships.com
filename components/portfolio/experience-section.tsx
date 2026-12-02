@@ -1,86 +1,28 @@
 import { EXPERIENCES } from "@/data/profile"
-import {
-  AgentNodeIcon,
-  DesignSystemIcon,
-  UpworkIcon,
-} from "@/components/brand-icons"
+import { AgentNodeIcon, DesignSystemIcon } from "@/components/brand-icons"
 import {
   SectionBlock,
   SectionHeader,
   SectionTitle,
 } from "@/components/rail-shell"
 
-function CompanyLogos({ company }: { company: string }) {
-  if (company.includes("ImagineArt")) {
-    return (
-      <div className="flex shrink-0 items-center gap-1.5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logos/imagineart.jpg"
-          alt="ImagineArt"
-          width={28}
-          height={28}
-          className="size-7 rounded-md border border-line object-cover grayscale transition-[filter] duration-300 group-hover/company:grayscale-0"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logos/vyro.jpg"
-          alt="Vyro"
-          width={28}
-          height={28}
-          className="size-7 rounded-md border border-line object-cover grayscale transition-[filter] duration-300 group-hover/company:grayscale-0"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logos/chatly.jpg"
-          alt="Chatly"
-          width={28}
-          height={28}
-          className="size-7 rounded-md border border-line object-cover grayscale transition-[filter] duration-300 group-hover/company:grayscale-0"
-        />
-      </div>
-    )
-  }
+const COMPANY_LOGOS: Record<string, { src: string; alt: string }> = {
+  ReacherX: { src: "/logos/reacherx.jpg", alt: "ReacherX" },
+  ImagineArt: { src: "/logos/imagineart.jpg", alt: "ImagineArt" },
+  "GYB Commerce": { src: "/logos/gyb.jpg", alt: "GYB Commerce" },
+  DNDEV: { src: "/logos/dndev.jpg", alt: "DNDEV" },
+}
 
-  if (company.includes("DNDEV")) {
-    return (
-      <div className="flex shrink-0 items-center gap-1.5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logos/dndev.jpg"
-          alt="DNDEV"
-          width={28}
-          height={28}
-          className="size-7 rounded-md border border-line object-cover grayscale transition-[filter] duration-300 group-hover/company:grayscale-0"
-        />
-        <div className="flex size-7 items-center justify-center rounded-md border border-line bg-background p-1.5 text-muted-foreground">
-          <UpworkIcon className="size-full" />
-        </div>
-      </div>
-    )
-  }
-
-  if (company.includes("GYB")) {
-    return (
-      /* eslint-disable-next-line @next/next/no-img-element */
-      <img
-        src="/logos/gyb.jpg"
-        alt="GYB Commerce"
-        width={28}
-        height={28}
-        className="size-7 shrink-0 rounded-md border border-line object-cover grayscale transition-[filter] duration-300 group-hover/company:grayscale-0"
-      />
-    )
-  }
-
+function CompanyLogo({ company }: { company: string }) {
+  const logo = COMPANY_LOGOS[company] ?? COMPANY_LOGOS.ReacherX
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
-      src="/logos/reacherx.jpg"
-      alt="ReacherX"
+      src={logo.src}
+      alt={logo.alt}
       width={28}
       height={28}
-      className="size-7 shrink-0 rounded-md border border-line object-cover grayscale transition-[filter] duration-300 group-hover/company:grayscale-0"
+      className="mt-0.5 size-7 shrink-0 rounded-md border border-line object-cover grayscale transition-[filter] duration-300 group-hover/company:grayscale-0"
     />
   )
 }
@@ -96,7 +38,10 @@ function RoleMark({ title }: { title: string }) {
     )
   }
 
-  if (lower.includes("tooling") || (lower.includes("founder") && !lower.includes("co-founder"))) {
+  if (
+    lower.includes("tooling") ||
+    (lower.includes("founder") && !lower.includes("co-founder"))
+  ) {
     return (
       <div className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-md border border-line bg-background text-muted-foreground">
         <AgentNodeIcon className="size-3.5" />
@@ -159,7 +104,7 @@ function ExperienceSection() {
             className="group/company px-5 py-6 sm:px-7"
           >
             <div className="flex items-start gap-3">
-              <CompanyLogos company={company.company} />
+              <CompanyLogo company={company.company} />
               <div className="min-w-0 space-y-0.5">
                 <h3 className="text-[17px] font-medium tracking-[-0.02em] leading-snug text-foreground">
                   {company.company}
