@@ -8,10 +8,10 @@ import { motion, useScroll, useSpring } from "motion/react"
 import { useTheme } from "next-themes"
 
 import { SITE_CONFIG } from "@/config/site"
+import { AgentOrb } from "@/components/agent/agent-orb"
 import { GitHubIcon, LinkedInIcon, XIcon } from "@/components/brand-icons"
 import { useAppSound } from "@/components/sound-provider"
 import { Button } from "@/components/ui/button"
-import { DotmSquare3 } from "@/components/ui/dotm-square-3"
 import { Kbd } from "@/components/ui/kbd"
 import {
   Tooltip,
@@ -74,7 +74,7 @@ function SiteHeader() {
                 />
               }
             >
-              <DotmSquare3 size={14} dotSize={2} animated={false} />
+              <AgentOrb size={18} />
             </TooltipTrigger>
             <TooltipContent>
               <span>Agent</span>

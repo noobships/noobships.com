@@ -33,7 +33,7 @@ function AgentOrb({
 
   const params = React.useMemo(
     () => ({
-      cells: size <= 32 ? 24 : 44,
+      cells: size <= 20 ? 18 : size <= 32 ? 24 : 44,
     }),
     [size]
   )
