@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import { RollingNumber } from "@kitlangton/rolling-number/react"
-import { Check, Clock, Copy, Mail, MapPin } from "lucide-react"
+import { Briefcase, Check, Clock, Copy, Mail, MapPin } from "lucide-react"
 import { TextMorph } from "torph/react"
 
 import { SITE_CONFIG } from "@/config/site"
 import { BIO_PARAGRAPHS, TAGLINES } from "@/data/profile"
-import { ReacherXIcon, VerifiedBadgeIcon } from "@/components/brand-icons"
+import { VerifiedBadgeIcon } from "@/components/brand-icons"
 import { SectionBlock } from "@/components/rail-shell"
 import { useAppSound } from "@/components/sound-provider"
 import { Button } from "@/components/ui/button"
@@ -124,7 +124,10 @@ function ProfileHeader() {
       {/* Breathable 2-column overview metadata */}
       <div className="grid grid-cols-1 gap-x-8 gap-y-3 border-b border-line px-5 py-5 text-[14px] sm:grid-cols-2 sm:px-7">
         <div className="flex items-center gap-3">
-          <ReacherXIcon className="size-4.5 shrink-0 text-muted-foreground" />
+          <Briefcase
+            className="size-4 shrink-0 text-muted-foreground"
+            strokeWidth={1.65}
+          />
           <span className="text-muted-foreground">
             Founder at{" "}
             <a
