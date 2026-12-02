@@ -72,6 +72,12 @@
 
   --radius: 0.5rem;
   --header-height: 3.75rem;
+
+  --skullet-base: rgb(0 0 0 / 0.06);
+  --skullet-highlight: rgb(255 255 255 / 0.72);
+  --skullet-animation: shimmer;
+  --skullet-speed: slow;
+  --skullet-radius: 6px;
 }
 
 .dark {
@@ -98,6 +104,9 @@
   --ring: oklch(0.6 0 0);
   --selection: oklch(0.97 0 0);
   --selection-foreground: oklch(0.1 0 0);
+
+  --skullet-base: rgb(255 255 255 / 0.07);
+  --skullet-highlight: rgb(255 255 255 / 0.14);
 }
 
 @utility link-underline {
