@@ -23,6 +23,7 @@
   "menuAccent": "subtle",
   "registries": {
     "@soundcn": "https://soundcn.xyz/r/{name}.json",
-    "@dotmatrix": "https://dotmatrix.zzzzshawn.cloud/r/{name}.json"
+    "@dotmatrix": "https://dotmatrix.zzzzshawn.cloud/r/{name}.json",
+    "@shadercn": "https://www.shadercn.run/r/{name}.json"
   }
 }

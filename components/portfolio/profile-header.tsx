@@ -2,7 +2,9 @@
 
 import * as React from "react"
 import { RollingNumber } from "@kitlangton/rolling-number/react"
+import { cn } from "cn"
 import { Briefcase, Check, Clock, Copy, Mail, MapPin } from "lucide-react"
+import { SkeletonBox } from "skullet/react"
 import { TextMorph } from "torph/react"
 
 import { SITE_CONFIG } from "@/config/site"
@@ -39,21 +41,66 @@ function LiveKarachiTime() {
     return () => window.clearInterval(timer)
   }, [])
 
-  if (!now) {
-    return (
-      <span className="font-mono text-[13px] text-foreground tabular-nums">
-        PKT (UTC+5)
-      </span>
-    )
-  }
-
   return (
     <span className="inline-flex items-baseline gap-0.5 font-mono text-[13px] text-foreground tabular-nums">
-      <RollingNumber value={now.hours} format={{ minimumIntegerDigits: 2 }} />
+      <RollingNumber
+        value={now ? now.hours : 0}
+        format={{ minimumIntegerDigits: 2 }}
+      />
       <span className="text-muted-foreground">:</span>
-      <RollingNumber value={now.minutes} format={{ minimumIntegerDigits: 2 }} />
-      <span className="ms-1.5 text-muted-foreground">{now.period} PKT</span>
+      <RollingNumber
+        value={now ? now.minutes : 0}
+        format={{ minimumIntegerDigits: 2 }}
+      />
+      <span className="ms-1.5 inline-block w-[2ch] text-muted-foreground">
+        {now ? now.period : "--"}
+      </span>
+      <span className="ms-1 text-muted-foreground">PKT</span>
     </span>
+  )
+}
+
+function ProfileAvatar() {
+  const imgRef = React.useRef<HTMLImageElement | null>(null)
+  const [loaded, setLoaded] = React.useState(false)
+
+  React.useEffect(() => {
+    const img = imgRef.current
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true)
+    }
+  }, [])
+
+  return (
+    <div className="relative size-20 shrink-0 overflow-hidden rounded-full border border-line bg-background p-0.5 sm:size-22">
+      <div className="relative size-full overflow-hidden rounded-full">
+        {!loaded ? (
+          <SkeletonBox
+            width="100%"
+            height="100%"
+            radius="9999px"
+            className="absolute inset-0 block"
+          />
+        ) : null}
+        {/* Live GitHub avatar URL so updating photo on GitHub auto-updates the portfolio */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={imgRef}
+          src={SITE_CONFIG.githubAvatarUrl}
+          alt={SITE_CONFIG.name}
+          width={88}
+          height={88}
+          decoding="async"
+          fetchPriority="high"
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
+          className={cn(
+            "relative z-10 size-full rounded-full object-cover grayscale transition-[opacity,filter] duration-300 hover:grayscale-0",
+            loaded ? "opacity-100" : "opacity-0"
+          )}
+        />
+      </div>
+    </div>
   )
 }
 
@@ -88,19 +135,7 @@ function ProfileHeader() {
     <SectionBlock>
       {/* Clean identity lockup directly below cover */}
       <div className="flex flex-col gap-4 border-b border-line px-5 py-6 sm:flex-row sm:items-center sm:gap-5 sm:px-7 sm:py-7">
-        <div className="size-20 shrink-0 overflow-hidden rounded-full border border-line bg-background p-0.5 sm:size-22">
-          {/* Live GitHub avatar URL so updating photo on GitHub auto-updates the portfolio */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={SITE_CONFIG.githubAvatarUrl}
-            alt={SITE_CONFIG.name}
-            width={88}
-            height={88}
-            decoding="async"
-            fetchPriority="high"
-            className="size-full rounded-full object-cover grayscale transition-[filter] duration-300 hover:grayscale-0"
-          />
-        </div>
+        <ProfileAvatar />
 
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex items-center gap-2">

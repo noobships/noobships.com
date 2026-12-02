@@ -11,6 +11,7 @@ import { SITE_CONFIG } from "@/config/site"
 import { GitHubIcon, LinkedInIcon, XIcon } from "@/components/brand-icons"
 import { useAppSound } from "@/components/sound-provider"
 import { Button } from "@/components/ui/button"
+import { DotmSquare3 } from "@/components/ui/dotm-square-3"
 import { Kbd } from "@/components/ui/kbd"
 import {
   Tooltip,
@@ -59,6 +60,29 @@ function SiteHeader() {
         </Link>
 
         <div className="flex items-center gap-1">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  data-sound="custom"
+                  onClick={() => {
+                    window.dispatchEvent(new CustomEvent("noobships:open-agent"))
+                  }}
+                  aria-label="Open Agent"
+                />
+              }
+            >
+              <DotmSquare3 size={14} dotSize={2} animated={false} />
+            </TooltipTrigger>
+            <TooltipContent>
+              <span>Agent</span>
+              <Kbd>⌘</Kbd>
+              <Kbd>K</Kbd>
+            </TooltipContent>
+          </Tooltip>
+
           <Tooltip>
             <TooltipTrigger
               render={

@@ -18,7 +18,9 @@ import {
 } from "eve/react"
 import { morphChanges } from "lunato"
 import { ArrowUp, RotateCcw, Square, X } from "lucide-react"
+import { motion } from "motion/react"
 
+import { AgentOrb, type OrbState } from "@/components/agent/agent-orb"
 import { useAppSound } from "@/components/sound-provider"
 import { DotmSquare3 } from "@/components/ui/dotm-square-3"
 import { Kbd } from "@/components/ui/kbd"
@@ -86,6 +88,15 @@ function getLiveStatusText(
   return "Thinking"
 }
 
+function getOrbState(
+  messages: readonly EveMessage[],
+  busy: boolean
+): OrbState {
+  if (!busy) return "idle"
+  const status = getLiveStatusText(messages, busy)
+  return status === "Writing" ? "speaking" : "thinking"
+}
+
 function extractFocusTarget(
   part: EveToolPart
 ): { section: string; reason?: string } | null {
@@ -100,11 +111,95 @@ function extractFocusTarget(
   return null
 }
 
+/**
+ * Context-aware dock visibility:
+ * - Visible near the top of the page for effortless arrival orientation.
+ * - Tucks away while scrolling down (reading mode) so prose is 100% unobstructed.
+ * - Stays hidden in the footer zone so it never overlaps the noobships wordmark.
+ * - Reappears on deliberate upward scroll (48px threshold) when re-orienting.
+ * - Locked visible whenever focused, holding a draft, or running a turn.
+ */
+function useDockVisibility(pinnedVisible: boolean, pathname: string) {
+  const [scrollState, setScrollState] = React.useState({
+    pathname,
+    visible: true,
+  })
+
+  React.useEffect(() => {
+    let lastY = window.scrollY
+    let upwardTravel = 0
+    let rafId: number | null = null
+
+    const setVisibleForPath = (nextVisible: boolean) => {
+      setScrollState((prev) =>
+        prev.pathname === pathname && prev.visible === nextVisible
+          ? prev
+          : { pathname, visible: nextVisible }
+      )
+    }
+
+    const evaluate = () => {
+      const y = window.scrollY
+      const delta = y - lastY
+      lastY = y
+
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight
+      const distanceFromBottom = scrollable - y
+      const inFooterZone = scrollable > 220 && distanceFromBottom < 140
+
+      if (inFooterZone) {
+        upwardTravel = 0
+        setVisibleForPath(false)
+        return
+      }
+
+      if (y < 120) {
+        upwardTravel = 0
+        setVisibleForPath(true)
+        return
+      }
+
+      if (delta > 6) {
+        upwardTravel = 0
+        setVisibleForPath(false)
+      } else if (delta < 0) {
+        upwardTravel += Math.abs(delta)
+        if (upwardTravel >= 48) {
+          setVisibleForPath(true)
+        }
+      }
+    }
+
+    const onScroll = () => {
+      if (rafId !== null) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null
+        evaluate()
+      })
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll, { passive: true })
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [pathname])
+
+  const routeVisible =
+    scrollState.pathname === pathname ? scrollState.visible : true
+
+  return pinnedVisible || routeVisible
+}
+
 function EveAgentDock() {
   const pathname = usePathname() ?? "/"
   const { play } = useAppSound()
   const [open, setOpen] = React.useState(false)
   const [draft, setDraft] = React.useState("")
+  const [dockFocused, setDockFocused] = React.useState(false)
   const drawerInputRef = React.useRef<HTMLInputElement | null>(null)
   const dockInputRef = React.useRef<HTMLInputElement | null>(null)
   const scrollRef = React.useRef<HTMLDivElement | null>(null)
@@ -121,6 +216,11 @@ function EveAgentDock() {
   const isResuming = agent.status === "resuming"
   const hasMessages = agent.messages.length > 0
   const statusText = getLiveStatusText(agent.messages, isBusy)
+  const orbState = getOrbState(agent.messages, isBusy)
+  const dockVisible = useDockVisibility(
+    dockFocused || draft.trim().length > 0 || isBusy,
+    pathname
+  )
 
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -207,9 +307,18 @@ function EveAgentDock() {
       void sendText(prompt)
     }
 
+    function onOpenAgent() {
+      play("open")
+      setOpen(true)
+    }
+
     window.addEventListener("noobships:ask-eve", onAskEve)
-    return () => window.removeEventListener("noobships:ask-eve", onAskEve)
-  }, [sendText])
+    window.addEventListener("noobships:open-agent", onOpenAgent)
+    return () => {
+      window.removeEventListener("noobships:ask-eve", onAskEve)
+      window.removeEventListener("noobships:open-agent", onOpenAgent)
+    }
+  }, [play, sendText])
 
   const handleDockChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const nextValue = event.target.value
@@ -248,24 +357,35 @@ function EveAgentDock() {
 
   return (
     <>
-      {/* Dead-center floating bottom composer */}
+      {/* Context-aware floating bottom composer: visible on arrival & scroll-up, tucked away during reading & footer */}
       {!open ? (
-        <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 px-4">
+        <motion.div
+          aria-hidden={!dockVisible}
+          initial={false}
+          animate={{
+            y: dockVisible ? 0 : 28,
+            opacity: dockVisible ? 1 : 0,
+            scale: dockVisible ? 1 : 0.96,
+          }}
+          transition={{ type: "spring", stiffness: 420, damping: 36 }}
+          className="pointer-events-none fixed inset-x-0 bottom-5 z-40 px-4"
+        >
           <form
             onSubmit={handleFormSubmit}
-            className="pointer-events-auto mx-auto flex w-full max-w-[420px] items-center gap-2.5 rounded-full bg-background/92 ps-2.5 pe-1.5 py-1.5 ring-1 ring-foreground/14 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-[box-shadow,ring-color] focus-within:ring-foreground/35 dark:shadow-[0_12px_40px_-8px_rgba(0,0,0,0.75)]"
+            className={cn(
+              "mx-auto flex w-full max-w-[420px] items-center gap-2.5 rounded-full bg-background/92 ps-2 pe-1.5 py-1.5 ring-1 ring-foreground/14 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-[box-shadow,ring-color] focus-within:ring-foreground/35 dark:shadow-[0_12px_40px_-8px_rgba(0,0,0,0.75)]",
+              dockVisible ? "pointer-events-auto" : "pointer-events-none"
+            )}
           >
-            <div
-              aria-hidden="true"
-              className="flex size-6.5 shrink-0 items-center justify-center rounded-full border border-line bg-background text-foreground"
-            >
-              <DotmSquare3 size={13} dotSize={2} animated={isBusy} />
-            </div>
+            <AgentOrb size={26} state={orbState} paused={!dockVisible} />
 
             <input
               ref={dockInputRef}
               type="text"
               value={draft}
+              tabIndex={dockVisible ? 0 : -1}
+              onFocus={() => setDockFocused(true)}
+              onBlur={() => setDockFocused(false)}
               onChange={handleDockChange}
               placeholder="Ask Agent..."
               aria-label="Ask Agent"
@@ -275,6 +395,7 @@ function EveAgentDock() {
             {hasMessages ? (
               <button
                 type="button"
+                tabIndex={dockVisible ? 0 : -1}
                 data-sound="custom"
                 onClick={() => {
                   play("open")
@@ -293,6 +414,7 @@ function EveAgentDock() {
 
             <button
               type="submit"
+              tabIndex={dockVisible ? 0 : -1}
               data-sound="custom"
               aria-label="Open AI chat or send message"
               onClick={() => {
@@ -306,7 +428,7 @@ function EveAgentDock() {
               <ArrowUp className="size-3.5" />
             </button>
           </form>
-        </div>
+        </motion.div>
       ) : null}
 
       {/* Responsive UI SDK Drawer: dead-centered floating sheet on desktop, full-viewport on mobile */}
@@ -346,12 +468,7 @@ function EveAgentDock() {
             )}
           >
             <div className="flex items-center gap-2.5">
-              <DotmSquare3
-                size={15}
-                dotSize={2.2}
-                animated={isBusy}
-                speed={1.15}
-              />
+              {open ? <AgentOrb size={22} state={orbState} /> : null}
 
               <DrawerTitle className="text-[14px] font-medium tracking-tight text-foreground">
                 Agent
@@ -392,22 +509,27 @@ function EveAgentDock() {
             </div>
           </div>
 
-          {/* Body: Vercel-style clean centered display headline when empty, transcript once active */}
+          {/* Body: Orb29 + Vercel-style centered display headline when empty, transcript once active */}
           <div
             ref={scrollRef}
             className={cn(
               "flex-1 overflow-y-auto",
-              hasMessages ? "px-4 py-5 sm:px-5" : "flex items-center py-10 sm:py-14"
+              hasMessages
+                ? "px-4 py-5 sm:px-5"
+                : "flex flex-col items-center justify-center gap-6 py-8 sm:py-10"
             )}
           >
             {!hasMessages ? (
-              <div className="w-full border-y border-dashed border-line px-5 py-7 sm:px-6 sm:py-9">
-                <p className="text-center text-[clamp(1.8rem,5.5vw,2.5rem)] font-medium tracking-[-0.045em] leading-[1.06] text-foreground">
-                  Ask anything
-                  <br />
-                  about Salman.
-                </p>
-              </div>
+              <>
+                {open ? <AgentOrb size={72} state="idle" /> : null}
+                <div className="w-full border-y border-dashed border-line px-5 py-6 sm:px-6 sm:py-8">
+                  <p className="text-center text-[clamp(1.75rem,5.2vw,2.4rem)] font-medium tracking-[-0.045em] leading-[1.06] text-foreground">
+                    Ask anything
+                    <br />
+                    about Salman.
+                  </p>
+                </div>
+              </>
             ) : (
               <div className="space-y-4">
                 {agent.messages.map((message) => {
