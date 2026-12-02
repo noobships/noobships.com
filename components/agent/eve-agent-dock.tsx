@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   Drawer,
   DrawerBackdrop,
@@ -17,12 +17,52 @@ import {
   useEveAgent,
 } from "eve/react"
 import { morphChanges } from "lunato"
-import { ArrowUp, RotateCcw, Square, X } from "lucide-react"
+import {
+  ArrowUpIcon,
+  BookOpenIcon,
+  CheckIcon,
+  CompassIcon,
+  CopyIcon,
+  RotateCcwIcon,
+  SquareIcon,
+  XIcon,
+} from "lucide-react"
 import { motion } from "motion/react"
 
 import { AgentOrb, type OrbState } from "@/components/agent/agent-orb"
+import { Markdown } from "@/components/markdown"
 import { useAppSound } from "@/components/sound-provider"
+import { Bubble, BubbleContent } from "@/components/ui/bubble"
+import { Button } from "@/components/ui/button"
+import { CodeBlock, CodeBlockContent } from "@/components/ui/code-block"
 import { Kbd } from "@/components/ui/kbd"
+import {
+  Message,
+  MessageContent,
+  MessageFooter,
+} from "@/components/ui/message"
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@/components/ui/message-scroller"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
 
 function buildPageContext(pathname: string): Record<string, string> {
   const pageTitle = typeof document !== "undefined" ? document.title : ""
@@ -59,7 +99,7 @@ function buildPageContext(pathname: string): Record<string, string> {
 
 const TOOL_LABELS: Record<string, string> = {
   get_portfolio_data: "Reading portfolio",
-  focus_section: "Navigating page",
+  navigate: "Navigating",
 }
 
 function getLiveStatusText(
@@ -96,18 +136,210 @@ function getOrbState(
   return status === "Writing" ? "speaking" : "thinking"
 }
 
-function extractFocusTarget(
+function extractNavigateTarget(
   part: EveToolPart
-): { section: string; reason?: string } | null {
-  if (part.name !== "focus_section") return null
+): { path: string; label: string } | null {
+  if (part.name !== "navigate") return null
   if (part.state === "streaming") return null
   const output = part.output as
-    | { section?: string; reason?: string }
+    | { navigated?: boolean; path?: string; label?: string }
     | undefined
-  if (output && typeof output.section === "string") {
-    return { section: output.section, reason: output.reason }
+  if (output?.navigated && typeof output.path === "string") {
+    return {
+      path: output.path,
+      label: output.label || output.path,
+    }
   }
   return null
+}
+
+function getMessagePlainText(message: EveMessage): string {
+  return message.parts
+    .filter((part) => part.type === "text")
+    .map((part) => part.text)
+    .join("\n\n")
+    .trim()
+}
+
+function formatPortfolioToolTitle(part: EveToolPart, running: boolean): string {
+  const input = part.input as { topic?: string; slug?: string } | undefined
+  const topic = input?.slug || input?.topic
+  if (running) {
+    return topic ? `Reading ${topic}…` : "Reading portfolio…"
+  }
+  return topic ? `Read ${topic}` : "Read portfolio"
+}
+
+function CopyReplyButton({ text }: { text: string }) {
+  const [copied, setCopied] = React.useState(false)
+
+  React.useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 1800)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={copied ? "Copied" : "Copy response"}
+            onClick={() => {
+              void navigator.clipboard.writeText(text)
+              setCopied(true)
+            }}
+          />
+        }
+      >
+        {copied ? (
+          <CheckIcon className="size-3.5" />
+        ) : (
+          <CopyIcon className="size-3.5" />
+        )}
+      </TooltipTrigger>
+      <TooltipContent>{copied ? "Copied" : "Copy"}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+function ToolTraceRow({
+  part,
+  onNavigate,
+}: {
+  part: EveToolPart
+  onNavigate: (path: string) => void
+}) {
+  const running =
+    part.state === "streaming" ||
+    part.state === "running" ||
+    part.state === "requested"
+  const failed =
+    part.state === "failed" ||
+    part.state === "rejected" ||
+    part.state === "cancelled"
+  const navTarget = extractNavigateTarget(part)
+
+  if (part.name === "navigate") {
+    const title = running
+      ? "Navigating…"
+      : navTarget
+        ? `Opened ${navTarget.label}`
+        : failed
+          ? "Navigation failed"
+          : "Navigated"
+
+    if (navTarget) {
+      return (
+        <button
+          type="button"
+          onClick={() => onNavigate(navTarget.path)}
+          className="w-fit text-start"
+        >
+          <TraceLine status={failed ? "error" : undefined}>
+            <TraceIcon>
+              <CompassIcon />
+            </TraceIcon>
+            <TraceTitle>{title}</TraceTitle>
+          </TraceLine>
+        </button>
+      )
+    }
+
+    return (
+      <TraceLine status={running ? "running" : failed ? "error" : undefined}>
+        <TraceIcon>
+          <CompassIcon />
+        </TraceIcon>
+        <TraceTitle>{title}</TraceTitle>
+      </TraceLine>
+    )
+  }
+
+  const title =
+    part.name === "get_portfolio_data"
+      ? formatPortfolioToolTitle(part, running)
+      : running
+        ? `Running ${part.name}…`
+        : `Ran ${part.name}`
+
+  if (running) {
+    return (
+      <TraceLine status="running">
+        <TraceIcon>
+          <BookOpenIcon />
+        </TraceIcon>
+        <TraceTitle>{title}</TraceTitle>
+      </TraceLine>
+    )
+  }
+
+  const previewPayload =
+    part.input && Object.keys(part.input as Record<string, unknown>).length > 0
+      ? JSON.stringify(part.input, null, 2)
+      : null
+
+  if (!previewPayload) {
+    return (
+      <TraceLine status={failed ? "error" : undefined}>
+        <TraceIcon>
+          <BookOpenIcon />
+        </TraceIcon>
+        <TraceTitle>{title}</TraceTitle>
+      </TraceLine>
+    )
+  }
+
+  return (
+    <TraceCollapsible>
+      <TraceCollapsibleTrigger>
+        <TraceLine status={failed ? "error" : undefined}>
+          <TraceIcon>
+            <BookOpenIcon />
+          </TraceIcon>
+          <TraceTitle>{title}</TraceTitle>
+        </TraceLine>
+      </TraceCollapsibleTrigger>
+      <TraceCollapsibleContent>
+        <CodeBlock size="sm" variant={failed ? "destructive" : "default"}>
+          <CodeBlockContent className="max-h-36">
+            {previewPayload}
+          </CodeBlockContent>
+        </CodeBlock>
+      </TraceCollapsibleContent>
+    </TraceCollapsible>
+  )
+}
+
+function ReasoningTraceRow({
+  text,
+  running,
+}: {
+  text: string
+  running: boolean
+}) {
+  const [open, setOpen] = React.useState(false)
+
+  const line = (
+    <TraceLine status={running ? "running" : undefined}>
+      <TraceTitle>{running ? "Thinking…" : "Thought"}</TraceTitle>
+    </TraceLine>
+  )
+
+  if (!text.trim()) {
+    return line
+  }
+
+  return (
+    <TraceCollapsible open={open} onOpenChange={setOpen}>
+      <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
+      <TraceCollapsibleContent className="text-xs whitespace-pre-wrap">
+        {text}
+      </TraceCollapsibleContent>
+    </TraceCollapsible>
+  )
 }
 
 /**
@@ -195,15 +427,15 @@ function useDockVisibility(pinnedVisible: boolean, pathname: string) {
 
 function EveAgentDock() {
   const pathname = usePathname() ?? "/"
+  const router = useRouter()
   const { play } = useAppSound()
   const [open, setOpen] = React.useState(false)
   const [draft, setDraft] = React.useState("")
   const [dockFocused, setDockFocused] = React.useState(false)
   const drawerInputRef = React.useRef<HTMLInputElement | null>(null)
   const dockInputRef = React.useRef<HTMLInputElement | null>(null)
-  const scrollRef = React.useRef<HTMLDivElement | null>(null)
   const lastKeySoundRef = React.useRef(0)
-  const handledFocusCallsRef = React.useRef<Set<string>>(new Set())
+  const handledNavCallsRef = React.useRef<Set<string>>(new Set())
 
   const agent = useEveAgent({
     onFinish: () => {
@@ -219,6 +451,23 @@ function EveAgentDock() {
   const dockVisible = useDockVisibility(
     dockFocused || draft.trim().length > 0 || isBusy,
     pathname
+  )
+
+  const navigateToPath = React.useCallback(
+    (targetPath: string) => {
+      const [routePart, hashPart] = targetPath.split("#")
+      const normalizedRoute = routePart || "/"
+
+      if (hashPart && pathname === normalizedRoute) {
+        const el = document.getElementById(hashPart)
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+      } else {
+        router.push(targetPath as never)
+      }
+    },
+    [pathname, router]
   )
 
   React.useEffect(() => {
@@ -249,26 +498,23 @@ function EveAgentDock() {
   }, [open])
 
   React.useEffect(() => {
-    if (!open || !scrollRef.current) return
-    scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-  }, [open, agent.messages, isBusy])
-
-  React.useEffect(() => {
+    const timers: number[] = []
     for (const message of agent.messages) {
       if (message.role !== "assistant") continue
       for (const part of message.parts) {
         if (part.type !== "tool") continue
-        if (handledFocusCallsRef.current.has(part.callId)) continue
-        const target = extractFocusTarget(part)
+        if (handledNavCallsRef.current.has(part.callId)) continue
+        const target = extractNavigateTarget(part)
         if (!target) continue
-        handledFocusCallsRef.current.add(part.callId)
-        const el = document.getElementById(target.section)
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" })
-        }
+        handledNavCallsRef.current.add(part.callId)
+        navigateToPath(target.path)
+        timers.push(window.setTimeout(() => setOpen(false), 550))
       }
     }
-  }, [agent.messages])
+    return () => {
+      for (const id of timers) window.clearTimeout(id)
+    }
+  }, [agent.messages, navigateToPath])
 
   const playKeystroke = React.useCallback(() => {
     const now = performance.now()
@@ -343,7 +589,7 @@ function EveAgentDock() {
 
   const handleReset = () => {
     play("click")
-    handledFocusCallsRef.current.clear()
+    handledNavCallsRef.current.clear()
     agent.newSession()
     setDraft("")
     drawerInputRef.current?.focus()
@@ -356,7 +602,7 @@ function EveAgentDock() {
 
   return (
     <>
-      {/* Context-aware floating bottom composer: visible on arrival & scroll-up, tucked away during reading & footer */}
+      {/* Context-aware floating bottom composer */}
       {!open ? (
         <motion.div
           aria-hidden={!dockVisible}
@@ -415,7 +661,7 @@ function EveAgentDock() {
               type="submit"
               tabIndex={dockVisible ? 0 : -1}
               data-sound="custom"
-              aria-label="Open AI chat or send message"
+              aria-label="Open Agent chat or send message"
               onClick={() => {
                 if (!draft.trim()) {
                   play("open")
@@ -424,13 +670,13 @@ function EveAgentDock() {
               }}
               className="flex size-7.5 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-85"
             >
-              <ArrowUp className="size-3.5" />
+              <ArrowUpIcon className="size-3.5" />
             </button>
           </form>
         </motion.div>
       ) : null}
 
-      {/* Responsive UI SDK Drawer: dead-centered floating sheet on desktop, full-viewport on mobile */}
+      {/* Responsive UI SDK Drawer */}
       <Drawer
         side="bottom"
         open={open}
@@ -448,7 +694,8 @@ function EveAgentDock() {
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex flex-col bg-background/96 text-foreground backdrop-blur-xl outline-none",
             "h-dvh w-full",
-            "sm:bottom-5 sm:mx-auto sm:h-auto sm:max-h-[min(74vh,540px)] sm:w-[min(calc(100%-2rem),520px)] sm:rounded-2xl sm:ring-1 sm:ring-foreground/14 sm:shadow-[0_24px_80px_-16px_rgba(0,0,0,0.24)] dark:sm:shadow-[0_24px_90px_-12px_rgba(0,0,0,0.85)]"
+            "sm:bottom-5 sm:mx-auto sm:max-h-[min(78vh,580px)] sm:w-[min(calc(100%-2rem),560px)] sm:rounded-2xl sm:ring-1 sm:ring-foreground/14 sm:shadow-[0_24px_80px_-16px_rgba(0,0,0,0.24)] dark:sm:shadow-[0_24px_90px_-12px_rgba(0,0,0,0.85)]",
+            hasMessages ? "sm:h-[min(78vh,580px)]" : "sm:h-auto"
           )}
         >
           {/* Mobile swipe handle */}
@@ -494,7 +741,7 @@ function EveAgentDock() {
                   aria-label="New conversation"
                   className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
-                  <RotateCcw className="size-3.5" />
+                  <RotateCcwIcon className="size-3.5" />
                 </button>
               ) : null}
 
@@ -503,139 +750,156 @@ function EveAgentDock() {
                 aria-label="Close"
                 className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
-                <X className="size-4" />
+                <XIcon className="size-4" />
               </DrawerClose>
             </div>
           </div>
 
-          {/* Body: Orb29 + Vercel-style centered display headline when empty, transcript once active */}
-          <div
-            ref={scrollRef}
-            className={cn(
-              "flex-1 overflow-y-auto",
-              hasMessages
-                ? "px-4 py-5 sm:px-5"
-                : "flex flex-col items-center justify-center gap-6 py-8 sm:py-10"
-            )}
-          >
-            {!hasMessages ? (
-              <>
-                {open ? <AgentOrb size={72} state="idle" /> : null}
-                <div className="w-full border-y border-dashed border-line px-5 py-6 sm:px-6 sm:py-8">
-                  <p className="text-center text-[clamp(1.75rem,5.2vw,2.4rem)] font-medium tracking-[-0.045em] leading-[1.06] text-foreground">
-                    Ask anything
-                    <br />
-                    about Salman.
-                  </p>
-                </div>
-              </>
-            ) : (
-              <div className="space-y-4">
-                {agent.messages.map((message) => {
-                  const isUser = message.role === "user"
-                  return (
-                    <div
-                      key={message.id}
-                      className={cn(
-                        "flex",
-                        isUser ? "justify-end" : "justify-start"
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          "space-y-2 text-[14.5px] leading-[1.65]",
-                          isUser
-                            ? "max-w-[85%] rounded-2xl rounded-br-sm bg-foreground px-3.5 py-2 text-background"
-                            : "max-w-full text-foreground"
-                        )}
-                      >
-                        {message.parts.map((part, idx) => {
-                          if (part.type === "text") {
-                            return (
-                              <div
-                                key={part.id ?? idx}
-                                ref={isUser ? undefined : morphChanges}
-                                data-lunato-feel={isUser ? undefined : "calm"}
-                                className="whitespace-pre-wrap"
-                              >
-                                {part.text}
-                              </div>
-                            )
-                          }
-
-                          if (part.type === "tool") {
-                            const label = TOOL_LABELS[part.name] ?? part.name
-                            const focusTarget = extractFocusTarget(part)
-                            const isToolStreaming = part.state === "streaming"
-
-                            return (
-                              <div
-                                key={part.callId}
-                                className="flex items-center justify-between gap-3 border-s border-line ps-2.5 text-xs text-muted-foreground"
-                              >
-                                <span className="inline-flex items-center gap-2">
-                                  {isToolStreaming ? (
-                                    <AgentOrb size={16} state="thinking" />
-                                  ) : null}
-                                  <span>
-                                    {label}
-                                    {focusTarget?.reason
-                                      ? ` · ${focusTarget.reason}`
-                                      : ""}
-                                  </span>
-                                </span>
-
-                                {focusTarget ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpen(false)
-                                      document
-                                        .getElementById(focusTarget.section)
-                                        ?.scrollIntoView({ behavior: "smooth" })
-                                    }}
-                                    className="link-underline text-foreground"
-                                  >
-                                    Jump
-                                  </button>
-                                ) : null}
-                              </div>
-                            )
-                          }
-
-                          return null
-                        })}
-                      </div>
-                    </div>
-                  )
-                })}
-
-                {isBusy ? (
-                  <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
-                    <AgentOrb size={18} state={orbState} />
-                    <span
-                      ref={morphChanges}
-                      data-lunato="roll"
-                      data-lunato-feel="calm"
-                    >
-                      {statusText}
-                    </span>
-                  </div>
-                ) : null}
-
-                {agent.error ? (
-                  <div className="rounded-xl border border-line bg-background p-3 text-xs leading-relaxed text-foreground">
-                    <p className="font-medium">Agent unavailable locally.</p>
-                    <p className="mt-1 font-mono text-muted-foreground">
-                      {agent.error.message}. Add{" "}
-                      <code>AI_GATEWAY_API_KEY</code> to <code>.env.local</code>{" "}
-                      or deploy on Vercel.
-                    </p>
-                  </div>
-                ) : null}
+          {/* Body: Empty state OR official shadcn MessageScroller + Message + Bubble + Trace + Streamdown */}
+          {!hasMessages ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-6 py-8 sm:py-10">
+              {open ? <AgentOrb size={72} state="idle" /> : null}
+              <div className="w-full border-y border-dashed border-line px-5 py-6 sm:px-6 sm:py-8">
+                <p className="text-center text-[clamp(1.75rem,5.2vw,2.4rem)] font-medium tracking-[-0.045em] leading-[1.06] text-foreground">
+                  Ask anything
+                  <br />
+                  about Salman.
+                </p>
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <MessageScrollerProvider>
+              <MessageScroller className="flex-1 min-h-0">
+                <MessageScrollerViewport className="px-4 py-5 sm:px-5">
+                  <MessageScrollerContent className="gap-5">
+                    {agent.messages.map((message, index) => {
+                      const isLast = index === agent.messages.length - 1
+                      const isStreamingTurn = isBusy && isLast
+
+                      if (message.role === "user") {
+                        const userText = getMessagePlainText(message)
+                        return (
+                          <MessageScrollerItem key={message.id}>
+                            <Message align="end">
+                              <MessageContent>
+                                <Bubble align="end" variant="muted">
+                                  <BubbleContent>{userText}</BubbleContent>
+                                </Bubble>
+                              </MessageContent>
+                            </Message>
+                          </MessageScrollerItem>
+                        )
+                      }
+
+                      const traceParts = message.parts.filter(
+                        (part) =>
+                          part.type === "tool" || part.type === "reasoning"
+                      )
+                      const textParts = message.parts.filter(
+                        (
+                          part
+                        ): part is Extract<
+                          EveMessage["parts"][number],
+                          { type: "text" }
+                        > => part.type === "text" && part.text.length > 0
+                      )
+                      const fullReplyText = getMessagePlainText(message)
+
+                      return (
+                        <MessageScrollerItem key={message.id}>
+                          <Message>
+                            <MessageContent className="gap-2.5">
+                              {traceParts.length > 0 ? (
+                                <Trace>
+                                  {traceParts.map((part, idx) => {
+                                    if (part.type === "tool") {
+                                      return (
+                                        <ToolTraceRow
+                                          key={part.callId}
+                                          part={part}
+                                          onNavigate={(path) => {
+                                            navigateToPath(path)
+                                            setOpen(false)
+                                          }}
+                                        />
+                                      )
+                                    }
+                                    if (part.type === "reasoning") {
+                                      return (
+                                        <ReasoningTraceRow
+                                          key={`reasoning-${idx}`}
+                                          text={part.text}
+                                          running={
+                                            isStreamingTurn &&
+                                            textParts.length === 0
+                                          }
+                                        />
+                                      )
+                                    }
+                                    return null
+                                  })}
+                                </Trace>
+                              ) : null}
+
+                              {textParts.map((part, idx) => (
+                                <Markdown
+                                  key={part.id ?? idx}
+                                  isStreaming={
+                                    isStreamingTurn &&
+                                    idx === textParts.length - 1
+                                  }
+                                >
+                                  {part.text}
+                                </Markdown>
+                              ))}
+
+                              {!isStreamingTurn && fullReplyText.length > 0 ? (
+                                <MessageFooter className="px-0">
+                                  <CopyReplyButton text={fullReplyText} />
+                                </MessageFooter>
+                              ) : null}
+                            </MessageContent>
+                          </Message>
+                        </MessageScrollerItem>
+                      )
+                    })}
+
+                    {isBusy &&
+                    agent.messages[agent.messages.length - 1]?.role ===
+                      "user" ? (
+                      <MessageScrollerItem>
+                        <Trace>
+                          <TraceLine status="running">
+                            <TraceIcon>
+                              <AgentOrb size={16} state={orbState} />
+                            </TraceIcon>
+                            <TraceTitle>{statusText || "Thinking…"}</TraceTitle>
+                          </TraceLine>
+                        </Trace>
+                      </MessageScrollerItem>
+                    ) : null}
+
+                    {agent.error ? (
+                      <MessageScrollerItem>
+                        <div className="rounded-xl border border-line bg-background p-3 text-xs leading-relaxed text-foreground">
+                          <p className="font-medium">
+                            Agent unavailable locally.
+                          </p>
+                          <p className="mt-1 font-mono text-muted-foreground">
+                            {agent.error.message}. Add{" "}
+                            <code>AI_GATEWAY_API_KEY</code> to{" "}
+                            <code>.env.local</code> or deploy on Vercel.
+                          </p>
+                        </div>
+                      </MessageScrollerItem>
+                    ) : null}
+                  </MessageScrollerContent>
+                </MessageScrollerViewport>
+
+                <MessageScrollerButton />
+              </MessageScroller>
+            </MessageScrollerProvider>
+          )}
 
           {/* Bottom composer inside sheet */}
           <form
@@ -662,7 +926,7 @@ function EveAgentDock() {
                   aria-label="Stop"
                   className="flex size-7.5 shrink-0 items-center justify-center rounded-full bg-background text-foreground ring-1 ring-border transition-colors hover:bg-accent"
                 >
-                  <Square className="size-3 fill-current" />
+                  <SquareIcon className="size-3 fill-current" />
                 </button>
               ) : (
                 <button
@@ -672,7 +936,7 @@ function EveAgentDock() {
                   aria-label="Send"
                   className="flex size-7.5 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-85 disabled:opacity-25"
                 >
-                  <ArrowUp className="size-3.5" />
+                  <ArrowUpIcon className="size-3.5" />
                 </button>
               )}
             </div>
