@@ -10,6 +10,8 @@ export const SITE_CONFIG = {
   githubAvatarUrl: "https://github.com/noobships.png?size=400",
   githubUrl: "https://github.com/noobships",
   linkedinUrl: "https://linkedin.com/in/noobships",
+  xUrl: "https://x.com/reacherXfounder",
+  xHandle: "@reacherXfounder",
   email: "creativecoder.crco@gmail.com",
   location: "Karachi, Pakistan",
   timezone: "Asia/Karachi",

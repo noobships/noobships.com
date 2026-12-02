@@ -7,7 +7,7 @@ import { ProjectsSection } from "@/components/portfolio/projects-section"
 import { StackAndAchievementsSection } from "@/components/portfolio/stack-achievements-section"
 import { UpwardCurveSection } from "@/components/portfolio/upward-curve-section"
 import { WritingSection } from "@/components/portfolio/writing-section"
-import { StructuredFrame } from "@/components/rail-shell"
+import { SectionDivider, StructuredFrame } from "@/components/rail-shell"
 import {
   MobileTocBar,
   TableOfContents,
@@ -36,14 +36,21 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={profilePageJsonLd} />
-      <StructuredFrame sidebar={<TableOfContents items={HOME_TOC} size="home" />}>
+      <StructuredFrame
+        sidebar={<TableOfContents items={HOME_TOC} size="home" />}
+      >
         <MobileTocBar items={HOME_TOC} />
         <GitHubCoverSection />
         <ProfileHeader />
+        <SectionDivider />
         <UpwardCurveSection />
+        <SectionDivider />
         <ProjectsSection />
+        <SectionDivider />
         <WritingSection />
+        <SectionDivider />
         <ExperienceSection />
+        <SectionDivider />
         <StackAndAchievementsSection />
       </StructuredFrame>
     </>

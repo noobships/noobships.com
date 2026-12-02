@@ -57,6 +57,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: SITE_CONFIG.xHandle,
+    creator: SITE_CONFIG.xHandle,
     title: `${SITE_CONFIG.name} — ${SITE_CONFIG.role}`,
     description: SITE_CONFIG.description,
   },
@@ -94,6 +96,7 @@ function getGlobalJsonLd() {
           addressCountry: "PK",
         },
         sameAs: [
+          SITE_CONFIG.xUrl,
           SITE_CONFIG.githubUrl,
           SITE_CONFIG.linkedinUrl,
           "https://reacherx.com",

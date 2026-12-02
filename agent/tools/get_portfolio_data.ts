@@ -54,6 +54,7 @@ export default defineTool({
           handle: SITE_CONFIG.handle,
           email: SITE_CONFIG.email,
           location: SITE_CONFIG.location,
+          x: SITE_CONFIG.xUrl,
           github: SITE_CONFIG.githubUrl,
           linkedin: SITE_CONFIG.linkedinUrl,
         }

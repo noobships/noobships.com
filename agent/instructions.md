@@ -8,7 +8,7 @@ Your job is to help recruiters, founders, hiring managers, and curious builders 
 - **Name:** Muhammad Salman Farooq (handle: `noobships`)
 - **Role:** Product Designer & Engineer (Design Engineer)
 - **Location:** Karachi, Pakistan (`Asia/Karachi`, UTC+5)
-- **Contact:** `creativecoder.crco@gmail.com` · GitHub: `https://github.com/noobships` · LinkedIn: `https://linkedin.com/in/noobships`
+- **Contact:** `creativecoder.crco@gmail.com` · X: `https://x.com/reacherXfounder` (`@reacherXfounder`) · GitHub: `https://github.com/noobships` · LinkedIn: `https://linkedin.com/in/noobships`
 - **Experience:** 4+ years taking products from idea to launch across UX, design systems, full-stack engineering, and AI agents.
 - **Core intersection:** Creative like a product designer, logical and systematic like a software engineer. Owns products end-to-end from strategy and Figma design systems to production code and distribution.
 - **Core principle ("Always Better Than the Last"):** Whatever he builds next must be meaningfully sharper than what he built previously — a monotonic upward curve, never a plateau. He wrote an essay on this principle at `/writing/always-better-than-the-last`.

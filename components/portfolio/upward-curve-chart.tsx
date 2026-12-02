@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { cn } from "cn"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { motion } from "motion/react"
 import { useTheme } from "next-themes"
 
@@ -26,7 +26,7 @@ function UpwardCurveChart() {
 
   const option = React.useMemo<ShadcnEChartsOption>(() => {
     const stroke = isDark ? "#fafafa" : "#111111"
-    const axisColor = isDark ? "rgba(255,255,255,0.65)" : "#171717"
+    const axisColor = isDark ? "rgba(255,255,255,0.55)" : "#262626"
     const muted = isDark ? "#a3a3a3" : "#525252"
     const pointBg = isDark ? "#111111" : "#ffffff"
 
@@ -36,7 +36,7 @@ function UpwardCurveChart() {
       grid: {
         top: 24,
         right: 26,
-        bottom: 38,
+        bottom: 40,
         left: 44,
         containLabel: false,
       },
@@ -65,8 +65,8 @@ function UpwardCurveChart() {
           const idx = first?.dataIndex ?? 0
           const milestone = CURVE_MILESTONES[idx]
           if (!milestone) return ""
-          return `<div style="line-height:1.4">
-            <div style="opacity:0.65;font-size:11px;font-family:var(--font-mono),monospace">${milestone.period}</div>
+          return `<div style="line-height:1.45">
+            <div style="opacity:0.65;font-size:11px;font-weight:500">${milestone.period} · ${milestone.org}</div>
             <div style="font-weight:600;margin-top:2px">${milestone.title}</div>
           </div>`
         },
@@ -76,11 +76,12 @@ function UpwardCurveChart() {
         boundaryGap: false,
         name: "Time",
         nameLocation: "middle",
-        nameGap: 24,
+        nameGap: 26,
         nameTextStyle: {
           color: muted,
-          fontFamily: "var(--font-mono), monospace",
+          fontFamily: "var(--font-sans), sans-serif",
           fontSize: 11,
+          fontWeight: 500,
         },
         data: CURVE_MILESTONES.map((m) => m.period),
         axisLine: {
@@ -92,7 +93,7 @@ function UpwardCurveChart() {
           color: muted,
           fontFamily: "var(--font-mono), monospace",
           fontSize: 11,
-          margin: 8,
+          margin: 9,
         },
       },
       yAxis: {
@@ -104,8 +105,9 @@ function UpwardCurveChart() {
         nameGap: 24,
         nameTextStyle: {
           color: muted,
-          fontFamily: "var(--font-mono), monospace",
+          fontFamily: "var(--font-sans), sans-serif",
           fontSize: 11,
+          fontWeight: 500,
         },
         axisLine: {
           show: true,
@@ -187,10 +189,10 @@ function UpwardCurveChart() {
               aria-selected={isSelected}
               onClick={() => handleSelect(idx)}
               className={cn(
-                "relative py-2.5 text-center font-mono text-xs transition-colors",
+                "relative py-2.5 text-center text-[13px] tabular-nums transition-colors",
                 isSelected
-                  ? "font-medium text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "font-semibold text-foreground"
+                  : "font-medium text-muted-foreground hover:text-foreground"
               )}
             >
               {milestone.period}
@@ -207,7 +209,7 @@ function UpwardCurveChart() {
       </div>
 
       {/* Zero-CLS stacked grid: height is permanently locked across all 6 milestones */}
-      <div className="px-5 py-5 sm:px-7">
+      <div className="px-5 py-5 sm:px-7 sm:py-6">
         <div className="grid grid-cols-1 grid-rows-1">
           {CURVE_MILESTONES.map((milestone, idx) => {
             const isSelected = idx === activeIndex
@@ -223,14 +225,14 @@ function UpwardCurveChart() {
                 )}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-base font-semibold tracking-tight text-foreground">
+                  <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">
                     {milestone.title}
                   </h3>
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="text-[13px] font-medium text-muted-foreground">
                     {milestone.org}
                   </span>
                 </div>
-                <p className="text-[15px] leading-[1.68] text-foreground/85">
+                <p className="text-[15px] leading-[1.7] text-foreground/85">
                   {milestone.summary}
                 </p>
               </div>
@@ -238,7 +240,7 @@ function UpwardCurveChart() {
           })}
         </div>
 
-        <div className="mt-4 flex items-center justify-between pt-3 text-sm">
+        <div className="mt-4 flex items-center justify-between pt-3 text-[13.5px]">
           <Link
             href="/writing/always-better-than-the-last"
             className="link-underline inline-flex items-center gap-1.5 font-medium text-foreground"
@@ -251,9 +253,10 @@ function UpwardCurveChart() {
             href="https://github.com/devs-tool/shadcn-echarts"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
-            shadcn-echarts
+            <span>Built with shadcn-echarts</span>
+            <ArrowUpRight className="size-3" />
           </a>
         </div>
       </div>

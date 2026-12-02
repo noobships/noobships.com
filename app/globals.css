@@ -104,6 +104,15 @@
   @apply underline decoration-foreground/25 decoration-1 underline-offset-4 transition-colors hover:decoration-foreground;
 }
 
+@utility dot-band {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 12px 12px;
+  background-position: center;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -130,6 +139,12 @@
   }
 
   [id] {
-    scroll-margin-top: calc(var(--header-height) + 2rem);
+    scroll-margin-top: calc(var(--header-height) + 3.25rem);
+  }
+
+  @media (min-width: 1160px) {
+    [id] {
+      scroll-margin-top: calc(var(--header-height) + 1.5rem);
+    }
   }
 }

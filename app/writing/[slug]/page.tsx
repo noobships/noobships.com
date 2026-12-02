@@ -8,7 +8,11 @@ import { BLOG_POSTS, getPostBySlug } from "@/data/posts"
 import { absoluteUrl } from "@/lib/site-url"
 import { JsonLd } from "@/components/json-ld"
 import { StructuredFrame } from "@/components/rail-shell"
-import { TableOfContents, type TocItem } from "@/components/table-of-contents"
+import {
+  MobileTocBar,
+  TableOfContents,
+  type TocItem,
+} from "@/components/table-of-contents"
 
 interface PostPageProps {
   params: Promise<{ slug: string }>
@@ -81,34 +85,40 @@ export default async function BlogPostPage({ params }: PostPageProps) {
       <JsonLd data={articleJsonLd} />
       <StructuredFrame
         sidebar={
-          <div className="sticky top-[calc(var(--header-height)+2rem)] space-y-6">
+          <div className="sticky top-[calc(var(--header-height)+2rem)] w-40 space-y-6 self-start xl:w-44">
             <Link
               href="/writing"
-              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft className="size-3.5" />
               <span>Writing</span>
             </Link>
-            <TableOfContents items={tocItems} size="article" />
+            <TableOfContents
+              items={tocItems}
+              size="article"
+              className="static w-full"
+            />
           </div>
         }
       >
+        <MobileTocBar items={tocItems} />
+
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 sm:px-7">
           <Link
             href="/writing"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground lg:invisible"
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:text-foreground min-[1160px]:invisible"
           >
             <ArrowLeft className="size-3.5" />
             <span>Writing</span>
           </Link>
 
-          <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
+          <div className="flex items-center gap-3 text-[13px] font-medium text-muted-foreground tabular-nums">
             <span>
               {post.date} · {post.readingTime}
             </span>
             <a
               href={`/writing/${post.slug}.md`}
-              className="link-underline text-foreground"
+              className="link-underline font-mono text-xs text-foreground"
             >
               .md
             </a>
@@ -117,22 +127,22 @@ export default async function BlogPostPage({ params }: PostPageProps) {
 
         <article id="top">
           <header className="space-y-3 border-b border-line px-5 py-8 sm:px-7 sm:py-10">
-            <h1 className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
+            <h1 className="text-[28px] font-semibold tracking-[-0.03em] leading-[1.12] text-foreground sm:text-[36px]">
               {post.title}
             </h1>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-[16px] leading-[1.65] text-muted-foreground">
               {post.summary}
             </p>
           </header>
 
-          <div className="space-y-5 px-5 py-8 text-base leading-[1.78] text-foreground/90 sm:px-7 sm:py-10">
+          <div className="space-y-5 px-5 py-8 text-[15.5px] leading-[1.78] text-foreground/90 sm:px-7 sm:py-10">
             {post.blocks.map((block, index) => {
               if (block.type === "h2" && block.text) {
                 return (
                   <h2
                     key={index}
                     id={slugifyHeading(block.text)}
-                    className="pt-4 text-xl font-semibold tracking-[-0.02em] text-foreground"
+                    className="pt-5 text-[21px] font-semibold tracking-[-0.025em] text-foreground sm:text-[23px]"
                   >
                     {block.text}
                   </h2>
@@ -143,7 +153,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
                 return (
                   <blockquote
                     key={index}
-                    className="my-6 border-s-2 border-foreground ps-4 text-lg font-medium tracking-tight text-foreground"
+                    className="my-6 border-s-2 border-foreground ps-4 text-[18px] font-medium tracking-[-0.015em] leading-[1.55] text-foreground"
                   >
                     {block.text}
                   </blockquote>
@@ -173,7 +183,10 @@ export default async function BlogPostPage({ params }: PostPageProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-5 text-sm sm:px-7">
           <span className="text-muted-foreground">
-            Written by <span className="text-foreground">{SITE_CONFIG.name}</span>
+            Written by{" "}
+            <span className="font-medium text-foreground">
+              {SITE_CONFIG.name}
+            </span>
           </span>
           <Link href="/" className="link-underline font-medium text-foreground">
             Back to portfolio

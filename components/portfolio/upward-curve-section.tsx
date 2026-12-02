@@ -17,9 +17,11 @@ const UpwardCurveChart = dynamic(
     ssr: false,
     loading: () => (
       <div>
-        <div className="h-64 w-full animate-pulse bg-foreground/[0.02]" />
-        <div className="h-10 border-y border-line" />
-        <div className="h-32" />
+        <div className="px-4 pt-5 pb-3 sm:px-6">
+          <div className="h-56 w-full animate-pulse bg-foreground/[0.03] sm:h-64" />
+        </div>
+        <div className="h-[41px] border-y border-line" />
+        <div className="h-[146px]" />
       </div>
     ),
   }
@@ -30,6 +32,9 @@ function UpwardCurveSection() {
     <SectionBlock id="curve">
       <SectionHeader>
         <SectionTitle>Always Better Than the Last</SectionTitle>
+        <span className="hidden text-[13px] font-medium text-muted-foreground sm:inline">
+          Operating principle
+        </span>
       </SectionHeader>
       <UpwardCurveChart />
     </SectionBlock>

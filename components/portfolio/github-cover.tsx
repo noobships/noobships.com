@@ -188,8 +188,8 @@ function GitHubCover({ data }: { data: GitHubContributionsData }) {
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-end gap-1.5 font-mono text-[11px] text-muted-foreground tabular-nums">
-        <span className="font-medium text-foreground">
+      <div className="mt-3.5 flex items-center justify-end gap-1.5 text-[12.5px] font-medium text-muted-foreground tabular-nums">
+        <span className="font-semibold text-foreground">
           <RollingNumber value={displayedCount} duration={300} />
         </span>
         <span>contributions</span>

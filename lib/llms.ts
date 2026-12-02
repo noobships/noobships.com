@@ -35,6 +35,7 @@ export function renderLlmsIndex(): string {
 ## Quick Facts
 
 - Location: ${SITE_CONFIG.location}
+- X (Twitter): ${SITE_CONFIG.xUrl} (${SITE_CONFIG.xHandle})
 - GitHub: ${SITE_CONFIG.githubUrl}
 - LinkedIn: ${SITE_CONFIG.linkedinUrl}
 - Email: ${SITE_CONFIG.email}
@@ -76,6 +77,7 @@ ${BIO_PARAGRAPHS.join("\n\n")}
 ## Contact
 
 - Email: ${SITE_CONFIG.email}
+- X (Twitter): ${SITE_CONFIG.xUrl}
 - GitHub: ${SITE_CONFIG.githubUrl}
 - LinkedIn: ${SITE_CONFIG.linkedinUrl}
 

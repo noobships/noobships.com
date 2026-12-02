@@ -14,15 +14,27 @@ function StructuredFrame({
     <div
       data-slot="structured-frame"
       className={cn(
-        "mx-auto grid w-full max-w-[1020px] grid-cols-1 min-[920px]:grid-cols-[208px_1fr]",
+        "mx-auto grid w-full grid-cols-1 min-[1160px]:grid-cols-[1fr_768px_1fr]",
         className
       )}
     >
-      <aside className="hidden border-s border-line px-6 py-8 min-[920px]:block">
+      <aside className="hidden min-[1160px]:flex min-[1160px]:justify-end pe-7 pt-8 xl:pe-10">
         {sidebar}
       </aside>
-      <div className="min-w-0 border-x border-line">{children}</div>
+      <div className="mx-auto w-full max-w-[768px] min-w-0 border-x border-line min-[1160px]:mx-0">
+        {children}
+      </div>
+      <div className="hidden min-[1160px]:block" aria-hidden="true" />
     </div>
+  )
+}
+
+function SectionDivider({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("h-7 w-full border-b border-line dot-band", className)}
+    />
   )
 }
 
@@ -47,7 +59,7 @@ function SectionHeader({
     <header
       data-slot="section-header"
       className={cn(
-        "flex items-center justify-between gap-4 border-b border-line px-5 py-3.5 sm:px-7",
+        "flex items-baseline justify-between gap-4 border-b border-line px-5 py-4 sm:px-7 sm:py-5",
         className
       )}
       {...props}
@@ -63,7 +75,7 @@ function SectionTitle({
     <h2
       data-slot="section-title"
       className={cn(
-        "text-xl font-semibold tracking-[-0.025em] text-foreground sm:text-[22px]",
+        "text-[23px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground sm:text-[26px]",
         className
       )}
       {...props}
@@ -71,4 +83,10 @@ function SectionTitle({
   )
 }
 
-export { StructuredFrame, SectionBlock, SectionHeader, SectionTitle }
+export {
+  StructuredFrame,
+  SectionDivider,
+  SectionBlock,
+  SectionHeader,
+  SectionTitle,
+}
