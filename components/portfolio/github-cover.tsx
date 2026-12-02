@@ -119,8 +119,8 @@ function GitHubCover({ data }: { data: GitHubContributionsData }) {
       className="border-b border-line bg-background px-5 py-5 sm:px-7 sm:py-6"
       onMouseLeave={() => setActiveDay(null)}
     >
-      <div className="no-scrollbar overflow-x-auto">
-        <div className="min-w-[600px]">
+      <div className="no-scrollbar -m-1 overflow-x-auto">
+        <div className="min-w-[600px] p-1">
           <div
             className="mb-1.5 grid font-mono text-[10px] text-muted-foreground"
             style={{
@@ -175,7 +175,7 @@ function GitHubCover({ data }: { data: GitHubContributionsData }) {
                       }}
                       aria-label={`${day.count} contributions on ${day.date}`}
                       className={cn(
-                        "aspect-square w-full rounded-[2px] transition-transform duration-150 outline-none focus-visible:ring-1 focus-visible:ring-foreground",
+                        "relative aspect-square w-full rounded-[2px] transition-transform duration-150 outline-none focus-visible:ring-1 focus-visible:ring-foreground",
                         LEVEL_CLASSES[day.level],
                         isActive && "z-10 scale-125 ring-1 ring-foreground"
                       )}
