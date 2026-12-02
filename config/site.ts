@@ -15,7 +15,6 @@ export const SITE_CONFIG = {
   timezone: "Asia/Karachi",
   nav: [
     { label: "Projects", href: "/#projects" },
-    { label: "Registry", href: "/registry" },
     { label: "Writing", href: "/writing" },
     { label: "Experience", href: "/#experience" },
   ],

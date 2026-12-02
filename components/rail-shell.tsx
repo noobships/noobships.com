@@ -1,51 +1,41 @@
 import * as React from "react"
 import { cn } from "cn"
 
-function RailContainer({
+function PageContainer({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   return (
     <div
-      data-slot="rail-container"
-      className={cn("mx-auto w-full max-w-3xl border-x border-line", className)}
+      data-slot="page-container"
+      className={cn("mx-auto w-full max-w-[700px] px-5 sm:px-6", className)}
       {...props}
     />
   )
 }
 
-function Panel({ className, ...props }: React.ComponentProps<"section">) {
+function EditorialSection({
+  className,
+  ...props
+}: React.ComponentProps<"section">) {
   return (
     <section
-      data-slot="panel"
-      className={cn("screen-line-bottom", className)}
+      data-slot="editorial-section"
+      className={cn("border-t border-line py-12 sm:py-14", className)}
       {...props}
     />
   )
 }
 
-function PanelHeader({ className, ...props }: React.ComponentProps<"header">) {
-  return (
-    <header
-      data-slot="panel-header"
-      className={cn(
-        "screen-line-bottom flex items-baseline justify-between gap-4 px-4 py-3 sm:px-6",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function PanelTitle({
+function SectionHeading({
   className,
   ...props
 }: React.ComponentProps<"h2">) {
   return (
     <h2
-      data-slot="panel-title"
+      data-slot="section-heading"
       className={cn(
-        "font-heading text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-[26px]",
+        "text-[13px] font-medium tracking-[0.04em] text-muted-foreground uppercase",
         className
       )}
       {...props}
@@ -53,15 +43,4 @@ function PanelTitle({
   )
 }
 
-function RailDivider({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="rail-divider"
-      aria-hidden="true"
-      className={cn("stripe-divider screen-line-bottom w-full", className)}
-      {...props}
-    />
-  )
-}
-
-export { RailContainer, Panel, PanelHeader, PanelTitle, RailDivider }
+export { PageContainer, EditorialSection, SectionHeading }

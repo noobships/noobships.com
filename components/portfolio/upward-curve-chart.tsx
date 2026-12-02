@@ -2,7 +2,9 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { cn } from "cn"
 import { ArrowRight } from "lucide-react"
+import { motion } from "motion/react"
 import { useTheme } from "next-themes"
 
 import { CURVE_MILESTONES } from "@/data/profile"
@@ -21,30 +23,29 @@ function UpwardCurveChart() {
   const lastHoverRef = React.useRef(-1)
 
   const isDark = resolvedTheme === "dark"
-  const active = CURVE_MILESTONES[activeIndex] ?? CURVE_MILESTONES[0]
 
   const option = React.useMemo<ShadcnEChartsOption>(() => {
-    const stroke = isDark ? "#fafafa" : "#0a0a0a"
+    const stroke = isDark ? "#fafafa" : "#111111"
     const muted = isDark ? "#a3a3a3" : "#525252"
-    const gridLine = isDark ? "rgba(255,255,255,0.09)" : "rgba(10,10,10,0.08)"
-    const areaTop = isDark ? "rgba(250,250,250,0.18)" : "rgba(10,10,10,0.11)"
-    const areaBottom = isDark ? "rgba(250,250,250,0.0)" : "rgba(10,10,10,0.0)"
+    const gridLine = isDark ? "rgba(255,255,255,0.07)" : "rgba(17,17,17,0.06)"
+    const areaTop = isDark ? "rgba(250,250,250,0.16)" : "rgba(17,17,17,0.1)"
+    const areaBottom = isDark ? "rgba(250,250,250,0.0)" : "rgba(17,17,17,0.0)"
     const pointBg = isDark ? "#111111" : "#ffffff"
 
     return {
-      animationDuration: 650,
+      animationDuration: 700,
       animationEasing: "cubicOut",
       grid: {
-        top: 26,
-        right: 24,
-        bottom: 30,
-        left: 24,
+        top: 28,
+        right: 22,
+        bottom: 28,
+        left: 14,
         containLabel: false,
       },
       tooltip: {
         trigger: "axis",
         backgroundColor: isDark ? "#171717" : "#ffffff",
-        borderColor: isDark ? "rgba(255,255,255,0.16)" : "#d4d4d4",
+        borderColor: isDark ? "rgba(255,255,255,0.14)" : "#e5e5e5",
         borderWidth: 1,
         padding: [8, 12],
         textStyle: {
@@ -75,38 +76,56 @@ function UpwardCurveChart() {
       xAxis: {
         type: "category",
         boundaryGap: false,
-        data: CURVE_MILESTONES.map((m) => m.period),
+        data: CURVE_MILESTONES.map((m) =>
+          m.id === "next" ? "Next ↗" : m.period
+        ),
         axisLine: { lineStyle: { color: gridLine } },
         axisTick: { show: false },
         axisLabel: {
           color: muted,
           fontFamily: "var(--font-mono), monospace",
-          fontSize: 12,
+          fontSize: 11,
           margin: 12,
         },
       },
       yAxis: {
         type: "value",
         min: 0,
-        max: 112,
-        show: false,
-        splitLine: { show: false },
+        max: 114,
+        splitNumber: 3,
+        axisLabel: { show: false },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: {
+          show: true,
+          lineStyle: { color: gridLine, type: "dashed" },
+        },
       },
       series: [
         {
           type: "line",
-          smooth: 0.4,
-          symbol: "circle",
-          symbolSize: (_val: unknown, params: { dataIndex: number }) =>
-            params.dataIndex === activeIndex ? 11 : 7,
+          smooth: 0.35,
+          symbol: (_val: unknown, params: { dataIndex: number }) =>
+            params.dataIndex === CURVE_MILESTONES.length - 1
+              ? "triangle"
+              : "circle",
+          symbolRotate: (_val: unknown, params: { dataIndex: number }) =>
+            params.dataIndex === CURVE_MILESTONES.length - 1 ? -56 : 0,
+          symbolSize: (_val: unknown, params: { dataIndex: number }) => {
+            if (params.dataIndex === CURVE_MILESTONES.length - 1) return 11
+            return params.dataIndex === activeIndex ? 10 : 6
+          },
           showSymbol: true,
           lineStyle: {
-            width: 2,
+            width: 2.25,
             color: stroke,
           },
           itemStyle: {
             color: (params: { dataIndex: number }) =>
-              params.dataIndex === activeIndex ? stroke : pointBg,
+              params.dataIndex === activeIndex ||
+              params.dataIndex === CURVE_MILESTONES.length - 1
+                ? stroke
+                : pointBg,
             borderColor: stroke,
             borderWidth: 2,
           },
@@ -132,7 +151,7 @@ function UpwardCurveChart() {
   const handleSelect = React.useCallback(
     (index: number) => {
       setActiveIndex(index)
-      play("click")
+      play("tick")
     },
     [play]
   )
@@ -142,28 +161,28 @@ function UpwardCurveChart() {
       if (lastHoverRef.current !== index) {
         lastHoverRef.current = index
         setActiveIndex(index)
-        play("key")
+        play("tick")
       }
     },
     [play]
   )
 
   return (
-    <div>
-      {/* Full-bleed chart canvas inside the rail */}
-      <div className="px-2 pt-3 pb-1 sm:px-4">
+    <div className="space-y-6">
+      <div className="rounded-xl bg-surface/60 px-2 pt-3 pb-2 ring-1 ring-border/70 sm:px-4">
         <ShadcnECharts
           option={option}
+          className="h-52 w-full sm:h-60"
           onPointSelect={handleSelect}
           onPointHover={handleHover}
         />
       </div>
 
-      {/* Edge-to-edge year selector bar */}
+      {/* Sleek sliding segmented scrubber — zero layout jump */}
       <div
         role="tablist"
-        aria-label="Career milestones"
-        className="grid grid-cols-6 border-y border-line divide-x divide-line"
+        aria-label="Career trajectory"
+        className="inline-flex w-full rounded-lg bg-surface p-1 ring-1 ring-border/70"
       >
         {CURVE_MILESTONES.map((milestone, idx) => {
           const isSelected = idx === activeIndex
@@ -172,52 +191,77 @@ function UpwardCurveChart() {
               key={milestone.id}
               type="button"
               role="tab"
+              data-sound="custom"
               aria-selected={isSelected}
               onClick={() => handleSelect(idx)}
-              className={
+              className={cn(
+                "relative flex-1 rounded-md py-1.5 font-mono text-xs transition-colors",
                 isSelected
-                  ? "bg-foreground py-2 text-center font-mono text-xs font-medium text-background transition-colors"
-                  : "bg-background py-2 text-center font-mono text-xs text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
-              }
+                  ? "text-background"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
             >
-              {milestone.period}
+              {isSelected ? (
+                <motion.span
+                  layoutId="curve-active-pill"
+                  transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-md bg-foreground"
+                />
+              ) : null}
+              <span className="relative z-10">{milestone.period}</span>
             </button>
           )
         })}
       </div>
 
-      {/* Edge-to-edge milestone detail band */}
-      <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr]">
-        <div className="border-b border-line px-4 py-4 sm:border-e sm:border-b-0 sm:border-dashed sm:px-6 sm:py-5">
-          <div className="font-mono text-xs text-muted-foreground">
-            {active.period}
-          </div>
-          <div className="mt-1 text-sm font-medium text-foreground">
-            {active.org}
-          </div>
-        </div>
-
-        <div className="space-y-2.5 px-4 py-4 sm:px-6 sm:py-5">
-          <h3 className="text-base font-semibold tracking-tight text-foreground">
-            {active.title}
-          </h3>
-          <p className="text-[15px] leading-[1.65] text-foreground/85">
-            {active.summary}
-          </p>
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <p className="font-mono text-xs text-muted-foreground">
-              {active.proof.join(" · ")}
-            </p>
-            <Link
-              href="/writing/always-better-than-the-last"
-              onClick={() => play("click")}
-              className="link-underline inline-flex items-center gap-1 text-sm font-medium text-foreground"
+      {/* Zero-CLS stacked grid: all milestones occupy [grid-area:1/1] so height NEVER jumps */}
+      <div className="grid grid-cols-1 grid-rows-1">
+        {CURVE_MILESTONES.map((milestone, idx) => {
+          const isSelected = idx === activeIndex
+          return (
+            <div
+              key={milestone.id}
+              aria-hidden={!isSelected}
+              className={cn(
+                "col-start-1 row-start-1 space-y-2 transition-opacity duration-200",
+                isSelected
+                  ? "opacity-100"
+                  : "pointer-events-none invisible opacity-0 select-none"
+              )}
             >
-              <span>Read the essay</span>
-              <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
-        </div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-base font-semibold tracking-tight text-foreground">
+                  {milestone.title}
+                </h3>
+                <span className="font-mono text-xs text-muted-foreground">
+                  {milestone.org}
+                </span>
+              </div>
+              <p className="text-[15px] leading-[1.68] text-foreground/80">
+                {milestone.summary}
+              </p>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="flex items-center justify-between pt-1 text-sm">
+        <Link
+          href="/writing/always-better-than-the-last"
+          className="link-underline inline-flex items-center gap-1.5 font-medium text-foreground"
+        >
+          <span>Read the essay</span>
+          <ArrowRight className="size-3.5" />
+        </Link>
+
+        <a
+          href="https://github.com/devs-tool/shadcn-echarts"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          shadcn-echarts
+        </a>
       </div>
     </div>
   )

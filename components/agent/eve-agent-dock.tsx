@@ -16,33 +16,26 @@ import {
   useEveAgent,
 } from "eve/react"
 import { morphChanges } from "lunato"
-import {
-  ArrowUp,
-  CornerDownLeft,
-  RotateCcw,
-  Square,
-  X,
-} from "lucide-react"
+import { ArrowUp, RotateCcw, Square, X } from "lucide-react"
 
 import { SITE_CONFIG } from "@/config/site"
 import { useAppSound } from "@/components/sound-provider"
-import { Button } from "@/components/ui/button"
 import { DotmSquare3 } from "@/components/ui/dotm-square-3"
 import { Kbd } from "@/components/ui/kbd"
 
 const STARTER_PROMPTS = [
-  "Why should a team hire Salman?",
-  "Tell me about ReacherX and Convex OSS",
-  "How does he combine design and engineering?",
+  "Why hire Salman?",
+  "ReacherX & Convex OSS",
+  "Design + engineering stack",
 ] as const
 
 const TOOL_LABELS: Record<string, string> = {
-  get_portfolio_data: "Reading portfolio record",
-  focus_section: "Focusing page section",
+  get_portfolio_data: "Reading portfolio",
+  focus_section: "Navigating page",
 }
 
 function getLiveStatusText(messages: readonly EveMessage[], busy: boolean): string {
-  if (!busy) return "Ready"
+  if (!busy) return ""
 
   const lastMessage = messages[messages.length - 1]
   if (lastMessage?.role === "assistant") {
@@ -52,7 +45,7 @@ function getLiveStatusText(messages: readonly EveMessage[], busy: boolean): stri
         return TOOL_LABELS[part.name] ?? `Running ${part.name}`
       }
       if (part.type === "text" && part.text.trim().length > 0) {
-        return "Writing reply"
+        return "Writing"
       }
       if (part.type === "reasoning") {
         return "Thinking"
@@ -63,10 +56,14 @@ function getLiveStatusText(messages: readonly EveMessage[], busy: boolean): stri
   return "Thinking"
 }
 
-function extractFocusTarget(part: EveToolPart): { section: string; reason?: string } | null {
+function extractFocusTarget(
+  part: EveToolPart
+): { section: string; reason?: string } | null {
   if (part.name !== "focus_section") return null
   if (part.state === "streaming") return null
-  const output = part.output as { section?: string; reason?: string } | undefined
+  const output = part.output as
+    | { section?: string; reason?: string }
+    | undefined
   if (output && typeof output.section === "string") {
     return { section: output.section, reason: output.reason }
   }
@@ -94,13 +91,14 @@ function EveAgentDock() {
   const hasMessages = agent.messages.length > 0
   const statusText = getLiveStatusText(agent.messages, isBusy)
 
-  // Global Cmd/Ctrl + K shortcut to open/focus the agent drawer
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
-        play("toggle")
-        setOpen((prev) => !prev)
+        setOpen((prev) => {
+          play(prev ? "click" : "open")
+          return !prev
+        })
       }
     }
 
@@ -108,7 +106,6 @@ function EveAgentDock() {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [play])
 
-  // Focus drawer composer whenever it opens
   React.useEffect(() => {
     if (!open) return
     const frame = window.requestAnimationFrame(() => {
@@ -121,13 +118,11 @@ function EveAgentDock() {
     return () => window.cancelAnimationFrame(frame)
   }, [open])
 
-  // Keep transcript pinned to latest message
   React.useEffect(() => {
     if (!open || !scrollRef.current) return
     scrollRef.current.scrollTop = scrollRef.current.scrollHeight
   }, [open, agent.messages, isBusy])
 
-  // Execute side-effect scrolling when Eve calls focus_section
   React.useEffect(() => {
     for (const message of agent.messages) {
       if (message.role !== "assistant") continue
@@ -157,16 +152,18 @@ function EveAgentDock() {
     async (text: string) => {
       const trimmed = text.trim()
       if (!trimmed || isResuming) return
-      setOpen(true)
+      if (!open) {
+        setOpen(true)
+      }
       setDraft("")
       play("send")
       try {
         await agent.send(trimmed)
       } catch {
-        // Error state is surfaced cleanly via agent.error
+        // Error surfaced cleanly via agent.error
       }
     },
-    [agent, isResuming, play]
+    [agent, isResuming, open, play]
   )
 
   const handleDockChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -174,6 +171,7 @@ function EveAgentDock() {
     setDraft(nextValue)
     playKeystroke()
     if (nextValue.length > 0 && !open) {
+      play("open")
       setOpen(true)
     }
   }
@@ -205,36 +203,47 @@ function EveAgentDock() {
 
   return (
     <>
-      {/* Minimal floating bottom-center composer (visible while drawer is closed) */}
+      {/* Dead-center floating bottom composer (visible while drawer is closed) */}
       {!open ? (
-        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:bottom-5">
+        <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 px-4">
           <form
             onSubmit={handleFormSubmit}
-            className="pointer-events-auto flex w-full max-w-lg items-center gap-2 rounded-full border border-border bg-background/95 ps-4 pe-1.5 py-1.5 shadow-lg backdrop-blur-md transition-[border-color,box-shadow] focus-within:border-foreground/50"
+            className="pointer-events-auto mx-auto flex w-full max-w-[420px] items-center gap-2.5 rounded-full bg-background/92 ps-2.5 pe-1.5 py-1.5 ring-1 ring-foreground/12 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-[box-shadow,ring-color] focus-within:ring-foreground/35 dark:shadow-[0_12px_40px_-8px_rgba(0,0,0,0.7)]"
           >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={SITE_CONFIG.githubAvatarUrl}
+              alt=""
+              aria-hidden="true"
+              width={24}
+              height={24}
+              className="size-6 shrink-0 rounded-full object-cover grayscale"
+            />
+
             <input
               ref={dockInputRef}
               type="text"
               value={draft}
               onChange={handleDockChange}
-              placeholder={`Ask about ${SITE_CONFIG.shortName}...`}
-              aria-label={`Ask Eve about ${SITE_CONFIG.name}`}
-              className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              placeholder="Ask anything about Salman..."
+              aria-label={`Ask about ${SITE_CONFIG.name}`}
+              className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
             />
 
             {hasMessages ? (
               <button
                 type="button"
+                data-sound="custom"
                 onClick={() => {
-                  play("click")
+                  play("open")
                   setOpen(true)
                 }}
-                className="shrink-0 rounded-full border border-line bg-surface px-2.5 py-1 font-mono text-[11px] text-foreground transition-colors hover:bg-accent"
+                className="shrink-0 rounded-full bg-surface px-2.5 py-1 font-mono text-[11px] text-foreground ring-1 ring-border transition-colors hover:bg-accent"
               >
-                {agent.messages.length} msgs
+                {agent.messages.length}
               </button>
             ) : (
-              <span className="hidden shrink-0 items-center gap-0.5 pe-1 sm:inline-flex">
+              <span className="hidden shrink-0 items-center gap-0.5 pe-0.5 sm:inline-flex">
                 <Kbd>⌘</Kbd>
                 <Kbd>K</Kbd>
               </span>
@@ -242,22 +251,23 @@ function EveAgentDock() {
 
             <button
               type="submit"
-              aria-label="Send message"
+              data-sound="custom"
+              aria-label="Open chat or send message"
               onClick={() => {
                 if (!draft.trim()) {
-                  play("click")
+                  play("open")
                   setOpen(true)
                 }
               }}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-90"
+              className="flex size-7.5 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-85"
             >
-              <ArrowUp className="size-4" />
+              <ArrowUp className="size-3.5" />
             </button>
           </form>
         </div>
       ) : null}
 
-      {/* Responsive UI SDK Drawer: centered bottom sheet on desktop, full viewport on mobile */}
+      {/* Responsive UI SDK Drawer: dead-center floating sheet on desktop (via inset-x-0 mx-auto, never fighting transform), full-viewport on mobile */}
       <Drawer
         side="bottom"
         open={open}
@@ -268,40 +278,50 @@ function EveAgentDock() {
           }
         }}
       >
-        <DrawerBackdrop className="fixed inset-0 z-50 bg-background/60 backdrop-blur-[2px] transition-opacity duration-200 data-[closed]:opacity-0" />
+        <DrawerBackdrop className="fixed inset-0 z-50 bg-background/55 backdrop-blur-[3px] transition-opacity duration-200 data-[closed]:opacity-0" />
 
         <DrawerContent
-          aria-label="Ask Eve about Muhammad Salman Farooq"
+          aria-label={`Chat about ${SITE_CONFIG.name}`}
           className={cn(
-            "fixed inset-x-0 bottom-0 z-50 flex flex-col bg-background text-foreground outline-none",
-            // Mobile: full available width and height
+            "fixed inset-x-0 bottom-0 z-50 flex flex-col bg-background/96 text-foreground backdrop-blur-xl outline-none",
+            // Mobile: full width & full height
             "h-dvh w-full",
-            // Desktop: centered floating bottom architectural drawer
-            "sm:inset-x-auto sm:left-1/2 sm:bottom-4 sm:h-[min(70vh,600px)] sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:rounded-xl sm:border sm:border-border sm:shadow-2xl"
+            // Desktop: dead-centered floating monochrome command sheet (auto height when empty, expands smoothly up to 540px)
+            "sm:bottom-5 sm:mx-auto sm:h-auto sm:max-h-[min(72vh,540px)] sm:w-[min(calc(100%-2rem),560px)] sm:rounded-2xl sm:ring-1 sm:ring-foreground/12 sm:shadow-[0_24px_80px_-16px_rgba(0,0,0,0.24)] dark:sm:shadow-[0_24px_90px_-12px_rgba(0,0,0,0.85)]"
           )}
         >
           {/* Mobile swipe handle */}
           <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
             <DrawerHandle
               aria-label="Drag to dismiss"
-              className="h-1 w-10 rounded-full bg-border"
+              className="h-1 w-9 rounded-full bg-border"
             />
           </div>
 
-          {/* Drawer header */}
-          <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5">
+          {/* Minimal header */}
+          <div className="flex items-center justify-between px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2.5">
-              <div className="flex size-6 items-center justify-center border border-line bg-surface">
-                {isBusy ? (
-                  <DotmSquare3 size={14} dotSize={2.2} speed={1.2} />
-                ) : (
-                  <span className="size-1.5 rounded-full bg-foreground" />
-                )}
-              </div>
-              <div className="flex items-baseline gap-2">
-                <DrawerTitle className="text-sm font-semibold tracking-tight text-foreground">
-                  Ask Eve
-                </DrawerTitle>
+              {isBusy ? (
+                <div className="flex size-5 items-center justify-center">
+                  <DotmSquare3 size={15} dotSize={2.3} speed={1.25} />
+                </div>
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={SITE_CONFIG.githubAvatarUrl}
+                  alt=""
+                  aria-hidden="true"
+                  width={20}
+                  height={20}
+                  className="size-5 rounded-full object-cover grayscale"
+                />
+              )}
+
+              <DrawerTitle className="text-[13.5px] font-medium tracking-tight text-foreground">
+                {SITE_CONFIG.shortName}
+              </DrawerTitle>
+
+              {isBusy ? (
                 <span
                   ref={morphChanges}
                   data-lunato="roll"
@@ -310,24 +330,25 @@ function EveAgentDock() {
                 >
                   {statusText}
                 </span>
-              </div>
+              ) : null}
             </div>
 
             <div className="flex items-center gap-1">
               {hasMessages ? (
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
+                <button
+                  type="button"
+                  data-sound="custom"
                   onClick={handleReset}
                   aria-label="New conversation"
-                  title="New conversation"
+                  className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
                   <RotateCcw className="size-3.5" />
-                </Button>
+                </button>
               ) : null}
 
               <DrawerClose
-                aria-label="Close chat"
+                data-sound="custom"
+                aria-label="Close"
                 className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <X className="size-4" />
@@ -335,59 +356,53 @@ function EveAgentDock() {
             </div>
           </div>
 
-          {/* Conversation body */}
+          {/* Body: compact when empty, scrollable transcript once active */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto px-4 py-5 sm:px-5"
+            className={cn(
+              "flex-1 overflow-y-auto px-4 sm:px-5",
+              hasMessages ? "py-4" : "py-3"
+            )}
           >
             {!hasMessages ? (
-              <div className="flex h-full flex-col justify-between gap-6">
-                <div className="space-y-1.5">
-                  <p className="text-[15px] font-medium text-foreground">
-                    Ask anything about {SITE_CONFIG.shortName}.
-                  </p>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    Powered by Vercel Eve and grounded directly in his work,
-                    design-engineering experience, and open-source projects.
-                  </p>
-                </div>
+              <div className="space-y-4 py-2">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Ask about his projects, design-engineering background, or
+                  availability.
+                </p>
 
-                <div className="space-y-1.5">
+                <div className="flex flex-wrap gap-2">
                   {STARTER_PROMPTS.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
+                      data-sound="custom"
                       onClick={() => void sendText(prompt)}
-                      className="flex w-full items-center justify-between border border-line bg-surface/50 px-3.5 py-2.5 text-start text-sm text-foreground transition-colors hover:border-foreground/30 hover:bg-surface"
+                      className="rounded-full bg-surface px-3 py-1.5 text-xs text-foreground ring-1 ring-border/80 transition-colors hover:bg-accent hover:ring-foreground/25"
                     >
-                      <span>{prompt}</span>
-                      <CornerDownLeft className="size-3.5 shrink-0 text-muted-foreground" />
+                      {prompt}
                     </button>
                   ))}
                 </div>
               </div>
             ) : (
-              <div className="space-y-5">
+              <div className="space-y-4">
                 {agent.messages.map((message) => {
                   const isUser = message.role === "user"
                   return (
                     <div
                       key={message.id}
                       className={cn(
-                        "flex flex-col gap-1.5",
-                        isUser ? "items-end" : "items-start"
+                        "flex",
+                        isUser ? "justify-end" : "justify-start"
                       )}
                     >
-                      <span className="font-mono text-[11px] text-muted-foreground">
-                        {isUser ? "You" : "Eve"}
-                      </span>
-
                       <div
                         className={cn(
-                          "max-w-[90%] space-y-2 text-[15px] leading-[1.65]",
+                          "space-y-2 text-[14.5px] leading-[1.65]",
                           isUser
-                            ? "rounded-lg bg-foreground px-3.5 py-2 text-background"
-                            : "w-full text-foreground"
+                            ? "max-w-[85%] rounded-2xl rounded-br-sm bg-foreground px-3.5 py-2 text-background"
+                            : "max-w-full text-foreground"
                         )}
                       >
                         {message.parts.map((part, idx) => {
@@ -405,22 +420,19 @@ function EveAgentDock() {
                           }
 
                           if (part.type === "tool") {
-                            const label =
-                              TOOL_LABELS[part.name] ?? part.name
+                            const label = TOOL_LABELS[part.name] ?? part.name
                             const focusTarget = extractFocusTarget(part)
                             const isToolStreaming = part.state === "streaming"
 
                             return (
                               <div
                                 key={part.callId}
-                                className="flex items-center justify-between gap-2 border-s-2 border-line ps-3 py-0.5 font-mono text-xs text-muted-foreground"
+                                className="flex items-center justify-between gap-3 border-s border-line ps-2.5 font-mono text-xs text-muted-foreground"
                               >
                                 <span className="inline-flex items-center gap-2">
                                   {isToolStreaming ? (
                                     <DotmSquare3 size={12} dotSize={2} />
-                                  ) : (
-                                    <span className="size-1.5 rounded-full bg-foreground/60" />
-                                  )}
+                                  ) : null}
                                   <span>
                                     {label}
                                     {focusTarget?.reason
@@ -433,7 +445,6 @@ function EveAgentDock() {
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      play("click")
                                       setOpen(false)
                                       document
                                         .getElementById(focusTarget.section)
@@ -441,7 +452,7 @@ function EveAgentDock() {
                                     }}
                                     className="link-underline text-foreground"
                                   >
-                                    View
+                                    Jump
                                   </button>
                                 ) : null}
                               </div>
@@ -456,8 +467,8 @@ function EveAgentDock() {
                 })}
 
                 {isBusy ? (
-                  <div className="flex items-center gap-2.5 pt-1 text-xs text-muted-foreground">
-                    <DotmSquare3 size={16} dotSize={2.5} speed={1.25} />
+                  <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+                    <DotmSquare3 size={14} dotSize={2.2} speed={1.25} />
                     <span
                       ref={morphChanges}
                       data-lunato="roll"
@@ -470,12 +481,12 @@ function EveAgentDock() {
                 ) : null}
 
                 {agent.error ? (
-                  <div className="border border-line bg-surface p-3 text-xs leading-relaxed text-foreground">
-                    <p className="font-medium">Could not reach Eve.</p>
+                  <div className="rounded-xl bg-surface p-3 text-xs leading-relaxed text-foreground ring-1 ring-border">
+                    <p className="font-medium">Agent unavailable locally.</p>
                     <p className="mt-1 font-mono text-muted-foreground">
-                      {agent.error.message} — configure{" "}
-                      <code>AI_GATEWAY_API_KEY</code> in{" "}
-                      <code>.env.local</code> or run <code>npx eve dev</code>.
+                      {agent.error.message} — add{" "}
+                      <code>AI_GATEWAY_API_KEY</code> to <code>.env.local</code>{" "}
+                      or deploy on Vercel.
                     </p>
                   </div>
                 ) : null}
@@ -483,40 +494,39 @@ function EveAgentDock() {
             )}
           </div>
 
-          {/* Drawer composer */}
-          <form
-            onSubmit={handleFormSubmit}
-            className="border-t border-line bg-background p-3 sm:px-4 sm:py-3"
-          >
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-surface/60 ps-3.5 pe-1.5 py-1.5 focus-within:border-foreground/50">
+          {/* Sleek bottom composer inside sheet */}
+          <form onSubmit={handleFormSubmit} className="p-3 sm:p-3.5">
+            <div className="flex items-center gap-2 rounded-full bg-surface ps-4 pe-1.5 py-1.5 ring-1 ring-border/80 transition-[ring-color] focus-within:ring-foreground/35">
               <input
                 ref={drawerInputRef}
                 type="text"
                 value={draft}
                 onChange={handleDrawerInputChange}
                 disabled={isResuming}
-                placeholder={`Ask about ${SITE_CONFIG.shortName}...`}
-                aria-label="Message Eve"
-                className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                placeholder="Ask anything about Salman..."
+                aria-label="Message"
+                className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
               />
 
               {isBusy ? (
                 <button
                   type="button"
+                  data-sound="custom"
                   onClick={handleCancel}
-                  aria-label="Stop generating"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-foreground transition-colors hover:bg-accent"
+                  aria-label="Stop"
+                  className="flex size-7.5 shrink-0 items-center justify-center rounded-full bg-background text-foreground ring-1 ring-border transition-colors hover:bg-accent"
                 >
                   <Square className="size-3 fill-current" />
                 </button>
               ) : (
                 <button
                   type="submit"
+                  data-sound="custom"
                   disabled={!draft.trim() || isResuming}
-                  aria-label="Send message"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-md bg-foreground text-background transition-opacity hover:opacity-90 disabled:opacity-30"
+                  aria-label="Send"
+                  className="flex size-7.5 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-85 disabled:opacity-25"
                 >
-                  <ArrowUp className="size-4" />
+                  <ArrowUp className="size-3.5" />
                 </button>
               )}
             </div>

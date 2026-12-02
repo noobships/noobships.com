@@ -20,12 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     },
     {
-      url: absoluteUrl("/registry"),
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
       url: absoluteUrl("/llms.txt"),
       lastModified: now,
       changeFrequency: "weekly",

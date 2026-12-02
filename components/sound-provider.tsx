@@ -2,24 +2,35 @@
 
 import * as React from "react"
 
+import { click002Sound } from "@/lib/click-002"
+import { click003Sound } from "@/lib/click-003"
 import { click005Sound } from "@/lib/click-005"
 import { clickSoftSound } from "@/lib/click-soft"
 import { notificationPopSound } from "@/lib/notification-pop"
 import { playSound } from "@/lib/sound-engine"
+import { switch004Sound } from "@/lib/switch-004"
 import { switchOnSound } from "@/lib/switch-on"
-import { toggle003Sound } from "@/lib/toggle-003"
 
-export type AppSoundName = "click" | "key" | "toggle" | "send" | "receive"
+export type AppSoundName =
+  | "click"
+  | "tick"
+  | "key"
+  | "toggle"
+  | "open"
+  | "send"
+  | "receive"
 
 const SOUND_PRESETS: Record<
   AppSoundName,
-  { dataUri: string; volume: number; jitter?: number }
+  { dataUri: string; volume: number; rate?: number; jitter?: number }
 > = {
-  click: { dataUri: clickSoftSound.dataUri, volume: 0.32 },
-  key: { dataUri: click005Sound.dataUri, volume: 0.22, jitter: 0.08 },
-  toggle: { dataUri: toggle003Sound.dataUri, volume: 0.34 },
-  send: { dataUri: switchOnSound.dataUri, volume: 0.36 },
-  receive: { dataUri: notificationPopSound.dataUri, volume: 0.34 },
+  click: { dataUri: click002Sound.dataUri, volume: 0.24, rate: 1.04 },
+  tick: { dataUri: click003Sound.dataUri, volume: 0.16, jitter: 0.06 },
+  key: { dataUri: click005Sound.dataUri, volume: 0.2, jitter: 0.09 },
+  toggle: { dataUri: switch004Sound.dataUri, volume: 0.26 },
+  open: { dataUri: clickSoftSound.dataUri, volume: 0.24, rate: 0.92 },
+  send: { dataUri: switchOnSound.dataUri, volume: 0.28, rate: 1.05 },
+  receive: { dataUri: notificationPopSound.dataUri, volume: 0.26 },
 }
 
 const STORAGE_KEY = "noobships:sound-enabled"
@@ -79,9 +90,10 @@ function SoundProvider({ children }: { children: React.ReactNode }) {
       }
 
       const preset = SOUND_PRESETS[name]
+      const baseRate = preset.rate ?? 1
       const playbackRate = preset.jitter
-        ? 1 + (Math.random() * 2 - 1) * preset.jitter
-        : 1
+        ? baseRate + (Math.random() * 2 - 1) * preset.jitter
+        : baseRate
 
       void playSound(preset.dataUri, {
         volume: preset.volume,
@@ -92,6 +104,30 @@ function SoundProvider({ children }: { children: React.ReactNode }) {
     },
     [enabled]
   )
+
+  // Global tactile click coverage for every link and button (including back links & server-rendered nav)
+  React.useEffect(() => {
+    function onDocumentClick(event: MouseEvent) {
+      if (!enabled) return
+      const target = event.target
+      if (!(target instanceof Element)) return
+
+      const interactive = target.closest(
+        'a[href], button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="tab"]'
+      )
+      if (!interactive) return
+
+      const soundAttr = interactive.getAttribute("data-sound")
+      if (soundAttr === "none" || soundAttr === "custom") return
+
+      play("click")
+    }
+
+    document.addEventListener("click", onDocumentClick, { capture: true })
+    return () => {
+      document.removeEventListener("click", onDocumentClick, { capture: true })
+    }
+  }, [enabled, play])
 
   const toggleEnabled = React.useCallback(() => {
     const next = !enabled

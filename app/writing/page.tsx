@@ -3,12 +3,7 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 import { BLOG_POSTS } from "@/data/posts"
-import {
-  Panel,
-  PanelHeader,
-  PanelTitle,
-  RailContainer,
-} from "@/components/rail-shell"
+import { PageContainer, SectionHeading } from "@/components/rail-shell"
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -18,35 +13,31 @@ export const metadata: Metadata = {
 
 export default function WritingIndexPage() {
   return (
-    <RailContainer>
-      <div className="screen-line-bottom px-4 py-3 sm:px-6">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" />
-          <span>Home</span>
-        </Link>
-      </div>
+    <PageContainer className="py-10 sm:py-14">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-3.5" />
+        <span>Back</span>
+      </Link>
 
-      <Panel>
-        <PanelHeader>
-          <PanelTitle>Writing</PanelTitle>
-        </PanelHeader>
+      <div className="mt-8 space-y-8">
+        <SectionHeading>Writing</SectionHeading>
 
-        <div className="divide-y divide-line">
+        <div className="space-y-6">
           {BLOG_POSTS.map((post) => (
             <Link
               key={post.slug}
               href={`/writing/${post.slug}`}
-              className="group block px-4 py-6 transition-colors hover:bg-surface/70 sm:px-6"
+              className="group -mx-3 block rounded-xl px-3 py-3 transition-colors hover:bg-surface/80"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-lg font-semibold tracking-tight text-foreground group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4">
+                <h1 className="text-lg font-semibold tracking-tight text-foreground group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4">
                   {post.title}
-                </h2>
+                </h1>
                 <span className="font-mono text-xs text-muted-foreground">
-                  {post.date} · {post.readingTime}
+                  {post.date}
                 </span>
               </div>
               <p className="mt-2 text-[15px] leading-[1.68] text-foreground/80">
@@ -55,7 +46,7 @@ export default function WritingIndexPage() {
             </Link>
           ))}
         </div>
-      </Panel>
-    </RailContainer>
+      </div>
+    </PageContainer>
   )
 }

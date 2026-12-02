@@ -1,10 +1,8 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { ArrowUpRight } from "lucide-react"
 
-import { Panel, PanelHeader, PanelTitle } from "@/components/rail-shell"
-import { useAppSound } from "@/components/sound-provider"
+import { EditorialSection, SectionHeading } from "@/components/rail-shell"
 
 const UpwardCurveChart = dynamic(
   () =>
@@ -14,36 +12,27 @@ const UpwardCurveChart = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div>
-        <div className="h-60 w-full animate-pulse bg-surface/60 sm:h-68" />
-        <div className="h-9 border-y border-line bg-surface/30" />
-        <div className="h-32 bg-background" />
+      <div className="space-y-6">
+        <div className="h-56 w-full animate-pulse rounded-xl bg-surface/60 ring-1 ring-border/70 sm:h-64" />
+        <div className="h-9 w-full animate-pulse rounded-lg bg-surface" />
+        <div className="h-20 w-full" />
       </div>
     ),
   }
 )
 
 function UpwardCurveSection() {
-  const { play } = useAppSound()
-
   return (
-    <Panel id="curve">
-      <PanelHeader>
-        <PanelTitle>Always Better Than the Last</PanelTitle>
-        <a
-          href="https://github.com/devs-tool/shadcn-echarts"
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => play("click")}
-          className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <span>shadcn-echarts</span>
-          <ArrowUpRight className="size-3.5" />
-        </a>
-      </PanelHeader>
+    <EditorialSection id="curve" className="space-y-6">
+      <div className="space-y-1.5">
+        <SectionHeading>Principle</SectionHeading>
+        <p className="text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl">
+          Always Better Than the Last
+        </p>
+      </div>
 
       <UpwardCurveChart />
-    </Panel>
+    </EditorialSection>
   )
 }
 

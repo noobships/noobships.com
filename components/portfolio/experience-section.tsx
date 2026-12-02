@@ -1,54 +1,45 @@
 import { EXPERIENCES } from "@/data/profile"
-import { Panel, PanelHeader, PanelTitle } from "@/components/rail-shell"
+import { EditorialSection, SectionHeading } from "@/components/rail-shell"
 
 function ExperienceSection() {
   return (
-    <Panel id="experience">
-      <PanelHeader>
-        <PanelTitle>Experience</PanelTitle>
-      </PanelHeader>
+    <EditorialSection id="experience" className="space-y-8">
+      <SectionHeading>Experience</SectionHeading>
 
-      <div className="divide-y divide-line">
+      <div className="space-y-10">
         {EXPERIENCES.map((company) => (
-          <div key={company.company} className="px-4 py-5 sm:px-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-base font-semibold tracking-tight text-foreground sm:text-[17px]">
-                {company.company}
-              </h3>
-              <span className="font-mono text-xs text-muted-foreground">
-                {company.period}
-              </span>
+          <div
+            key={company.company}
+            className="grid grid-cols-1 gap-y-2 sm:grid-cols-[152px_1fr] sm:items-baseline sm:gap-x-6"
+          >
+            <div className="font-mono text-xs text-muted-foreground">
+              {company.period}
             </div>
 
-            <div className="mt-4 space-y-5">
+            <div className="space-y-5">
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
+                {company.company}
+              </h3>
+
               {company.roles.map((role) => (
                 <div
                   key={`${company.company}-${role.title}`}
-                  className="relative border-s border-line ps-4"
+                  className="space-y-2"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-2 -start-[4px] size-1.75 rounded-full bg-foreground"
-                  />
-
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h4 className="text-[15px] font-medium text-foreground">
                       {role.title}
                     </h4>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {role.period} · {role.type}
-                    </span>
+                    {company.roles.length > 1 ? (
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {role.period}
+                      </span>
+                    ) : null}
                   </div>
 
-                  <ul className="mt-2 space-y-1.5 text-[15px] leading-[1.65] text-foreground/85">
+                  <ul className="space-y-2 text-[15px] leading-[1.68] text-foreground/80">
                     {role.highlights.map((bullet, idx) => (
-                      <li key={idx} className="flex gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className="mt-2.5 size-1 shrink-0 rounded-full bg-foreground/50"
-                        />
-                        <span>{bullet}</span>
-                      </li>
+                      <li key={idx}>{bullet}</li>
                     ))}
                   </ul>
                 </div>
@@ -57,7 +48,7 @@ function ExperienceSection() {
           </div>
         ))}
       </div>
-    </Panel>
+    </EditorialSection>
   )
 }
 

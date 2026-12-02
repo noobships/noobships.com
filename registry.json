@@ -4,21 +4,6 @@
   "homepage": "https://github.com/noobships/noobships.com",
   "items": [
     {
-      "name": "rail-shell",
-      "type": "registry:component",
-      "title": "Rail Shell",
-      "description": "Edge-to-edge monochrome architectural rail primitives with full-bleed hairline boundaries and diagonal stripe dividers.",
-      "author": "Muhammad Salman Farooq <creativecoder.crco@gmail.com>",
-      "categories": ["layout", "architecture"],
-      "dependencies": ["cn"],
-      "files": [
-        {
-          "path": "components/rail-shell.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
       "name": "shadcn-echarts",
       "type": "registry:component",
       "title": "Shadcn ECharts (Tree-Shaken)",
@@ -37,7 +22,7 @@
       "name": "github-contributions-cover",
       "type": "registry:component",
       "title": "GitHub Contributions Cover",
-      "description": "Interactive 53-week monochrome GitHub contributions hero banner with RollingNumber telemetry, cached server fetcher, and keyboard-accessible cell inspection.",
+      "description": "Interactive monochrome GitHub contributions banner with RollingNumber telemetry and cached server fetcher.",
       "author": "Muhammad Salman Farooq <creativecoder.crco@gmail.com>",
       "categories": ["portfolio", "data-viz"],
       "dependencies": ["@kitlangton/rolling-number", "cn"],
@@ -56,7 +41,7 @@
       "name": "eve-agent-dock",
       "type": "registry:component",
       "title": "Eve Agent Dock",
-      "description": "Minimal floating bottom-center composer that expands into a responsive UI SDK Drawer (centered desktop sheet, full-viewport mobile sheet) wired to Vercel Eve, Lunato, and DotMatrix.",
+      "description": "Centered floating bottom composer that expands into a responsive UI SDK Drawer wired to Vercel Eve, Lunato, and DotMatrix.",
       "author": "Muhammad Salman Farooq <creativecoder.crco@gmail.com>",
       "categories": ["ai", "agents"],
       "dependencies": [
