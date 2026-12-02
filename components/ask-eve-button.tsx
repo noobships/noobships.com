@@ -3,7 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { DotmSquare3 } from "@/components/ui/dotm-square-3"
+import { AgentOrb } from "@/components/agent/agent-orb"
 
 function AskEveButton({
   prompt,
@@ -27,12 +27,12 @@ function AskEveButton({
       className={cn(
         "inline-flex cursor-pointer items-center font-medium transition-colors",
         variant === "ghost"
-          ? "-ms-2 h-7 gap-1.5 rounded-md px-2 text-[12.5px] text-muted-foreground hover:bg-accent hover:text-foreground"
-          : "h-8 gap-2 rounded-full bg-foreground px-3.5 text-[12.5px] text-background transition-opacity hover:opacity-85",
+          ? "-ms-2 h-7 gap-2 rounded-md px-2 text-[12.5px] text-muted-foreground hover:bg-accent hover:text-foreground"
+          : "h-8 gap-2 rounded-full bg-foreground ps-2.5 pe-3.5 text-[12.5px] text-background transition-opacity hover:opacity-85",
         className
       )}
     >
-      <DotmSquare3 size={12} dotSize={1.8} animated={false} />
+      <AgentOrb size={16} />
       <span>{children}</span>
     </button>
   )

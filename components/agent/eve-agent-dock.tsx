@@ -22,7 +22,6 @@ import { motion } from "motion/react"
 
 import { AgentOrb, type OrbState } from "@/components/agent/agent-orb"
 import { useAppSound } from "@/components/sound-provider"
-import { DotmSquare3 } from "@/components/ui/dotm-square-3"
 import { Kbd } from "@/components/ui/kbd"
 
 function buildPageContext(pathname: string): Record<string, string> {
@@ -576,7 +575,7 @@ function EveAgentDock() {
                               >
                                 <span className="inline-flex items-center gap-2">
                                   {isToolStreaming ? (
-                                    <DotmSquare3 size={12} dotSize={2} />
+                                    <AgentOrb size={16} state="thinking" />
                                   ) : null}
                                   <span>
                                     {label}
@@ -613,7 +612,7 @@ function EveAgentDock() {
 
                 {isBusy ? (
                   <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
-                    <DotmSquare3 size={14} dotSize={2.2} speed={1.25} />
+                    <AgentOrb size={18} state={orbState} />
                     <span
                       ref={morphChanges}
                       data-lunato="roll"
