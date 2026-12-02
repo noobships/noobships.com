@@ -44,6 +44,7 @@ function WritingSection() {
 
               <div className="relative z-10">
                 <AskEveButton
+                  variant="ghost"
                   prompt={`Give me a crisp TL;DR summary and key takeaways of Salman's essay "${post.title}" (slug: ${post.slug}).`}
                 >
                   Ask Agent
