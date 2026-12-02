@@ -378,7 +378,7 @@ function EveAgentDock() {
                       type="button"
                       data-sound="custom"
                       onClick={() => void sendText(prompt)}
-                      className="rounded-full bg-surface px-3 py-1.5 text-xs text-foreground ring-1 ring-border/80 transition-colors hover:bg-accent hover:ring-foreground/25"
+                      className="rounded-full border border-line bg-background px-3 py-1.5 text-xs text-foreground transition-colors hover:border-foreground/40"
                     >
                       {prompt}
                     </button>
@@ -495,8 +495,8 @@ function EveAgentDock() {
           </div>
 
           {/* Sleek bottom composer inside sheet */}
-          <form onSubmit={handleFormSubmit} className="p-3 sm:p-3.5">
-            <div className="flex items-center gap-2 rounded-full bg-surface ps-4 pe-1.5 py-1.5 ring-1 ring-border/80 transition-[ring-color] focus-within:ring-foreground/35">
+          <form onSubmit={handleFormSubmit} className="border-t border-line p-3 sm:p-3.5">
+            <div className="flex items-center gap-2 rounded-full border border-line bg-background ps-4 pe-1.5 py-1.5 transition-colors focus-within:border-foreground/40">
               <input
                 ref={drawerInputRef}
                 type="text"

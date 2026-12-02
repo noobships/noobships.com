@@ -10,8 +10,11 @@ async function GitHubCoverLoader() {
 
 function GitHubCoverSkeleton() {
   return (
-    <div className="pt-4 pb-8">
-      <div className="h-[148px] w-full animate-pulse rounded-xl bg-surface/80 ring-1 ring-border/70" />
+    <div
+      id="overview"
+      className="border-b border-line bg-background px-5 pt-5 pb-12 sm:px-7 sm:pt-6 sm:pb-14"
+    >
+      <div className="h-[118px] w-full animate-pulse bg-foreground/[0.04]" />
     </div>
   )
 }

@@ -2,14 +2,11 @@
 
 import * as React from "react"
 
-import { click002Sound } from "@/lib/click-002"
-import { click003Sound } from "@/lib/click-003"
-import { click005Sound } from "@/lib/click-005"
 import { clickSoftSound } from "@/lib/click-soft"
+import { impactGlassLight000Sound } from "@/lib/impact-glass-light-000"
+import { impactSoftMedium001Sound } from "@/lib/impact-soft-medium-001"
 import { notificationPopSound } from "@/lib/notification-pop"
 import { playSound } from "@/lib/sound-engine"
-import { switch004Sound } from "@/lib/switch-004"
-import { switchOnSound } from "@/lib/switch-on"
 
 export type AppSoundName =
   | "click"
@@ -24,13 +21,23 @@ const SOUND_PRESETS: Record<
   AppSoundName,
   { dataUri: string; volume: number; rate?: number; jitter?: number }
 > = {
-  click: { dataUri: click002Sound.dataUri, volume: 0.24, rate: 1.04 },
-  tick: { dataUri: click003Sound.dataUri, volume: 0.16, jitter: 0.06 },
-  key: { dataUri: click005Sound.dataUri, volume: 0.2, jitter: 0.09 },
-  toggle: { dataUri: switch004Sound.dataUri, volume: 0.26 },
-  open: { dataUri: clickSoftSound.dataUri, volume: 0.24, rate: 0.92 },
-  send: { dataUri: switchOnSound.dataUri, volume: 0.28, rate: 1.05 },
-  receive: { dataUri: notificationPopSound.dataUri, volume: 0.26 },
+  click: { dataUri: clickSoftSound.dataUri, volume: 0.24, rate: 1.0 },
+  tick: {
+    dataUri: clickSoftSound.dataUri,
+    volume: 0.11,
+    rate: 1.35,
+    jitter: 0.05,
+  },
+  key: {
+    dataUri: clickSoftSound.dataUri,
+    volume: 0.14,
+    rate: 1.18,
+    jitter: 0.07,
+  },
+  toggle: { dataUri: impactSoftMedium001Sound.dataUri, volume: 0.26, rate: 1.1 },
+  open: { dataUri: impactSoftMedium001Sound.dataUri, volume: 0.2, rate: 0.92 },
+  send: { dataUri: impactGlassLight000Sound.dataUri, volume: 0.22, rate: 1.12 },
+  receive: { dataUri: notificationPopSound.dataUri, volume: 0.22, rate: 1.0 },
 }
 
 const STORAGE_KEY = "noobships:sound-enabled"
@@ -105,7 +112,6 @@ function SoundProvider({ children }: { children: React.ReactNode }) {
     [enabled]
   )
 
-  // Global tactile click coverage for every link and button (including back links & server-rendered nav)
   React.useEffect(() => {
     function onDocumentClick(event: MouseEvent) {
       if (!enabled) return

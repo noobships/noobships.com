@@ -11,7 +11,7 @@ import type {
 import { useAppSound } from "@/components/sound-provider"
 
 const LEVEL_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: "bg-foreground/[0.05] dark:bg-foreground/[0.06]",
+  0: "bg-foreground/[0.045] dark:bg-foreground/[0.06]",
   1: "bg-foreground/20 dark:bg-foreground/20",
   2: "bg-foreground/42 dark:bg-foreground/42",
   3: "bg-foreground/68 dark:bg-foreground/68",
@@ -115,87 +115,86 @@ function GitHubCover({ data }: { data: GitHubContributionsData }) {
 
   return (
     <div
-      className="pt-4 pb-8"
+      id="overview"
+      className="border-b border-line bg-background px-5 pt-5 pb-12 sm:px-7 sm:pt-6 sm:pb-14"
       onMouseLeave={() => setActiveDay(null)}
     >
-      <div className="rounded-xl bg-surface/80 p-3.5 ring-1 ring-border/70 sm:p-4">
-        <div className="no-scrollbar overflow-x-auto">
-          <div className="min-w-[590px]">
-            <div
-              className="mb-1.5 grid font-mono text-[10px] text-muted-foreground"
-              style={{
-                gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
-              }}
-            >
-              {weeks.map((_, weekIndex) => {
-                const label = monthLabels.find((m) => m.index === weekIndex)
-                return (
-                  <span
-                    key={weekIndex}
-                    className="overflow-visible whitespace-nowrap"
-                  >
-                    {label ? label.label : ""}
-                  </span>
-                )
-              })}
-            </div>
+      <div className="no-scrollbar overflow-x-auto">
+        <div className="min-w-[600px]">
+          <div
+            className="mb-1.5 grid font-mono text-[10px] text-muted-foreground"
+            style={{
+              gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
+            }}
+          >
+            {weeks.map((_, weekIndex) => {
+              const label = monthLabels.find((m) => m.index === weekIndex)
+              return (
+                <span
+                  key={weekIndex}
+                  className="overflow-visible whitespace-nowrap"
+                >
+                  {label ? label.label : ""}
+                </span>
+              )
+            })}
+          </div>
 
-            <div
-              className="grid gap-[3px]"
-              style={{
-                gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
-              }}
-              role="grid"
-              aria-label={`GitHub contributions graph for ${data.username}`}
-            >
-              {weeks.map((week, weekIndex) => (
-                <div key={weekIndex} className="grid grid-rows-7 gap-[3px]">
-                  {week.map((day, dayIndex) => {
-                    if (!day) {
-                      return (
-                        <div
-                          key={`empty-${weekIndex}-${dayIndex}`}
-                          className="aspect-square w-full rounded-[2px] bg-transparent"
-                        />
-                      )
-                    }
-
-                    const isActive = activeDay?.date === day.date
-
+          <div
+            className="grid gap-[3px]"
+            style={{
+              gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
+            }}
+            role="grid"
+            aria-label={`GitHub contributions graph for ${data.username}`}
+          >
+            {weeks.map((week, weekIndex) => (
+              <div key={weekIndex} className="grid grid-rows-7 gap-[3px]">
+                {week.map((day, dayIndex) => {
+                  if (!day) {
                     return (
-                      <button
-                        key={day.date}
-                        type="button"
-                        data-sound="none"
-                        onMouseEnter={() => handleCellEnter(day)}
-                        onFocus={() => handleCellEnter(day)}
-                        onClick={() => {
-                          setActiveDay(day)
-                          play("tick")
-                        }}
-                        aria-label={`${day.count} contributions on ${day.date}`}
-                        className={cn(
-                          "aspect-square w-full rounded-[2px] transition-transform duration-150 outline-none focus-visible:ring-1 focus-visible:ring-foreground",
-                          LEVEL_CLASSES[day.level],
-                          isActive && "z-10 scale-125 ring-1 ring-foreground"
-                        )}
+                      <div
+                        key={`empty-${weekIndex}-${dayIndex}`}
+                        className="aspect-square w-full rounded-[2px] bg-transparent"
                       />
                     )
-                  })}
-                </div>
-              ))}
-            </div>
+                  }
+
+                  const isActive = activeDay?.date === day.date
+
+                  return (
+                    <button
+                      key={day.date}
+                      type="button"
+                      data-sound="none"
+                      onMouseEnter={() => handleCellEnter(day)}
+                      onFocus={() => handleCellEnter(day)}
+                      onClick={() => {
+                        setActiveDay(day)
+                        play("tick")
+                      }}
+                      aria-label={`${day.count} contributions on ${day.date}`}
+                      className={cn(
+                        "aspect-square w-full rounded-[2px] transition-transform duration-150 outline-none focus-visible:ring-1 focus-visible:ring-foreground",
+                        LEVEL_CLASSES[day.level],
+                        isActive && "z-10 scale-125 ring-1 ring-foreground"
+                      )}
+                    />
+                  )
+                })}
+              </div>
+            ))}
           </div>
         </div>
+      </div>
 
-        <div className="mt-2.5 flex items-center justify-end gap-1.5 font-mono text-[11px] text-muted-foreground tabular-nums">
-          <span className="font-medium text-foreground">
-            <RollingNumber value={displayedCount} duration={300} />
-          </span>
-          <span>contributions</span>
-          <span aria-hidden="true">·</span>
-          <span>{displayedDetail}</span>
-        </div>
+      <div className="mt-3 flex items-center justify-end gap-1.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+        <span className="font-medium text-foreground">
+          <RollingNumber value={displayedCount} duration={300} />
+        </span>
+        <span>contributions</span>
+        <span aria-hidden="true">·</span>
+        <span>{displayedDetail}</span>
       </div>
     </div>
   )

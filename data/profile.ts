@@ -65,7 +65,7 @@ export const CURVE_MILESTONES: CurveMilestone[] = [
   {
     id: "2022",
     period: "2022",
-    score: 8,
+    score: 2,
     title: "UI/UX & Design Systems",
     org: "GYB Commerce · Upwork",
     delta: "Foundation",
@@ -76,7 +76,7 @@ export const CURVE_MILESTONES: CurveMilestone[] = [
   {
     id: "2023",
     period: "2023",
-    score: 16,
+    score: 5,
     title: "Co-Founder, Design + Code",
     org: "DNDEV",
     delta: "End-to-End",
@@ -87,7 +87,7 @@ export const CURVE_MILESTONES: CurveMilestone[] = [
   {
     id: "2024",
     period: "2024",
-    score: 29,
+    score: 12,
     title: "Lead Software Design Engineer",
     org: "GYB Commerce",
     delta: "Team Lead",
@@ -98,7 +98,7 @@ export const CURVE_MILESTONES: CurveMilestone[] = [
   {
     id: "2025",
     period: "2025",
-    score: 49,
+    score: 26,
     title: "Open Source Founder & CS Graduate",
     org: "ReacherX · shadcn-echarts",
     delta: "Open Source",
@@ -109,7 +109,7 @@ export const CURVE_MILESTONES: CurveMilestone[] = [
   {
     id: "2026",
     period: "2026",
-    score: 74,
+    score: 56,
     title: "AI Product & Internal Tooling",
     org: "ImagineArt · Vyro · Chatly",
     delta: "AI-Native",

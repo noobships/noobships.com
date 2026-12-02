@@ -7,10 +7,18 @@ import { SITE_CONFIG } from "@/config/site"
 import { BLOG_POSTS, getPostBySlug } from "@/data/posts"
 import { absoluteUrl } from "@/lib/site-url"
 import { JsonLd } from "@/components/json-ld"
-import { PageContainer } from "@/components/rail-shell"
+import { StructuredFrame } from "@/components/rail-shell"
+import { TableOfContents, type TocItem } from "@/components/table-of-contents"
 
 interface PostPageProps {
   params: Promise<{ slug: string }>
+}
+
+function slugifyHeading(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")
 }
 
 export function generateStaticParams() {
@@ -48,6 +56,16 @@ export default async function BlogPostPage({ params }: PostPageProps) {
     notFound()
   }
 
+  const tocItems: TocItem[] = [
+    { id: "top", label: post.title },
+    ...post.blocks
+      .filter((block) => block.type === "h2" && block.text)
+      .map((block) => ({
+        id: slugifyHeading(block.text ?? ""),
+        label: block.text ?? "",
+      })),
+  ]
+
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -61,11 +79,24 @@ export default async function BlogPostPage({ params }: PostPageProps) {
   return (
     <>
       <JsonLd data={articleJsonLd} />
-      <PageContainer className="py-10 sm:py-14">
-        <div className="flex items-center justify-between gap-4">
+      <StructuredFrame
+        sidebar={
+          <div className="sticky top-[calc(var(--header-height)+2rem)] space-y-6">
+            <Link
+              href="/writing"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ArrowLeft className="size-3.5" />
+              <span>Writing</span>
+            </Link>
+            <TableOfContents items={tocItems} size="article" />
+          </div>
+        }
+      >
+        <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 sm:px-7">
           <Link
             href="/writing"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground lg:invisible"
           >
             <ArrowLeft className="size-3.5" />
             <span>Writing</span>
@@ -84,8 +115,8 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           </div>
         </div>
 
-        <article className="mt-10">
-          <header className="space-y-3 border-b border-line pb-8">
+        <article id="top">
+          <header className="space-y-3 border-b border-line px-5 py-8 sm:px-7 sm:py-10">
             <h1 className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
               {post.title}
             </h1>
@@ -94,12 +125,13 @@ export default async function BlogPostPage({ params }: PostPageProps) {
             </p>
           </header>
 
-          <div className="space-y-5 py-9 text-base leading-[1.78] text-foreground/90">
+          <div className="space-y-5 px-5 py-8 text-base leading-[1.78] text-foreground/90 sm:px-7 sm:py-10">
             {post.blocks.map((block, index) => {
-              if (block.type === "h2") {
+              if (block.type === "h2" && block.text) {
                 return (
                   <h2
                     key={index}
+                    id={slugifyHeading(block.text)}
                     className="pt-4 text-xl font-semibold tracking-[-0.02em] text-foreground"
                   >
                     {block.text}
@@ -139,7 +171,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           </div>
         </article>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-5 text-sm sm:px-7">
           <span className="text-muted-foreground">
             Written by <span className="text-foreground">{SITE_CONFIG.name}</span>
           </span>
@@ -147,7 +179,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
             Back to portfolio
           </Link>
         </div>
-      </PageContainer>
+      </StructuredFrame>
     </>
   )
 }

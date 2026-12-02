@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Moon, Sun, Volume2, VolumeX } from "lucide-react"
+import { ArrowUpRight, Moon, Sun, Volume2, VolumeX } from "lucide-react"
 import { useTheme } from "next-themes"
 
 import { SITE_CONFIG } from "@/config/site"
@@ -26,17 +26,10 @@ function BrandMark() {
       className="size-4.5 shrink-0"
     >
       <path
-        d="M2.5 14C6.5 13.5 10.5 10.5 14.5 3.5"
+        d="M2.5 14.5C7 14.2 11.5 11.5 14.5 3.5"
         className="stroke-foreground"
-        strokeWidth="1.75"
+        strokeWidth="1.8"
         strokeLinecap="round"
-      />
-      <path
-        d="M10.5 3.5H14.5V7.5"
-        className="stroke-foreground"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </svg>
   )
@@ -52,30 +45,28 @@ function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 h-(--header-height) w-full bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-full w-full max-w-[700px] items-center justify-between px-5 sm:px-6">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-sm font-medium tracking-tight text-foreground transition-opacity hover:opacity-75"
-        >
-          <BrandMark />
-          <span className="font-mono text-[13px]">{SITE_CONFIG.handle}</span>
-        </Link>
+    <header className="sticky top-0 z-30 h-(--header-height) w-full border-b border-line bg-background/90 backdrop-blur-md">
+      <div className="mx-auto grid h-full w-full max-w-[1020px] grid-cols-1 min-[920px]:grid-cols-[208px_1fr]">
+        <div className="hidden items-center border-s border-line px-6 min-[920px]:flex">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium tracking-tight text-foreground transition-opacity hover:opacity-75"
+          >
+            <BrandMark />
+            <span className="font-mono text-[13px]">{SITE_CONFIG.handle}</span>
+          </Link>
+        </div>
 
-        <div className="flex items-center gap-4 sm:gap-5">
-          <nav aria-label="Primary" className="hidden items-center gap-5 sm:flex">
-            {SITE_CONFIG.nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+        <div className="flex h-full items-center justify-between border-x border-line px-5 sm:px-7">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium tracking-tight text-foreground min-[920px]:invisible"
+          >
+            <BrandMark />
+            <span className="font-mono text-[13px]">{SITE_CONFIG.handle}</span>
+          </Link>
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-1">
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -120,6 +111,16 @@ function SiteHeader() {
                 <Kbd>D</Kbd>
               </TooltipContent>
             </Tooltip>
+
+            <a
+              href={SITE_CONFIG.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ms-1 inline-flex h-7 items-center gap-1 border border-line px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+            >
+              <span>GitHub</span>
+              <ArrowUpRight className="size-3.5 text-muted-foreground" />
+            </a>
           </div>
         </div>
       </div>

@@ -7,7 +7,22 @@ import { ProjectsSection } from "@/components/portfolio/projects-section"
 import { StackAndAchievementsSection } from "@/components/portfolio/stack-achievements-section"
 import { UpwardCurveSection } from "@/components/portfolio/upward-curve-section"
 import { WritingSection } from "@/components/portfolio/writing-section"
-import { PageContainer } from "@/components/rail-shell"
+import { StructuredFrame } from "@/components/rail-shell"
+import {
+  MobileTocBar,
+  TableOfContents,
+  type TocItem,
+} from "@/components/table-of-contents"
+
+const HOME_TOC: readonly TocItem[] = [
+  { id: "overview", label: "Overview" },
+  { id: "curve", label: "Principle" },
+  { id: "projects", label: "Projects" },
+  { id: "writing", label: "Writing" },
+  { id: "experience", label: "Experience" },
+  { id: "stack", label: "Stack" },
+  { id: "recognition", label: "Recognition" },
+]
 
 export default function HomePage() {
   const profilePageJsonLd = {
@@ -21,7 +36,8 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={profilePageJsonLd} />
-      <PageContainer>
+      <StructuredFrame sidebar={<TableOfContents items={HOME_TOC} size="home" />}>
+        <MobileTocBar items={HOME_TOC} />
         <GitHubCoverSection />
         <ProfileHeader />
         <UpwardCurveSection />
@@ -29,7 +45,7 @@ export default function HomePage() {
         <WritingSection />
         <ExperienceSection />
         <StackAndAchievementsSection />
-      </PageContainer>
+      </StructuredFrame>
     </>
   )
 }

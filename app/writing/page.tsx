@@ -1,9 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, BookOpen } from "lucide-react"
 
 import { BLOG_POSTS } from "@/data/posts"
-import { PageContainer, SectionHeading } from "@/components/rail-shell"
+import {
+  SectionBlock,
+  SectionHeader,
+  SectionTitle,
+  StructuredFrame,
+} from "@/components/rail-shell"
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -13,40 +18,62 @@ export const metadata: Metadata = {
 
 export default function WritingIndexPage() {
   return (
-    <PageContainer className="py-10 sm:py-14">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-3.5" />
-        <span>Back</span>
-      </Link>
+    <StructuredFrame
+      sidebar={
+        <div className="sticky top-[calc(var(--header-height)+2rem)]">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" />
+            <span>Portfolio</span>
+          </Link>
+        </div>
+      }
+    >
+      <div className="border-b border-line px-5 py-3 lg:hidden">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" />
+          <span>Portfolio</span>
+        </Link>
+      </div>
 
-      <div className="mt-8 space-y-8">
-        <SectionHeading>Writing</SectionHeading>
+      <SectionBlock>
+        <SectionHeader>
+          <SectionTitle>Writing</SectionTitle>
+        </SectionHeader>
 
-        <div className="space-y-6">
+        <div className="divide-y divide-line">
           {BLOG_POSTS.map((post) => (
             <Link
               key={post.slug}
               href={`/writing/${post.slug}`}
-              className="group -mx-3 block rounded-xl px-3 py-3 transition-colors hover:bg-surface/80"
+              className="group flex items-start gap-4 px-5 py-6 transition-colors hover:bg-accent/40 sm:px-7"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h1 className="text-lg font-semibold tracking-tight text-foreground group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4">
-                  {post.title}
-                </h1>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {post.date}
-                </span>
+              <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center border border-line bg-background">
+                <BookOpen className="size-4 text-foreground" />
               </div>
-              <p className="mt-2 text-[15px] leading-[1.68] text-foreground/80">
-                {post.summary}
-              </p>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h1 className="text-lg font-semibold tracking-tight text-foreground group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4">
+                    {post.title}
+                  </h1>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {post.date} · {post.readingTime}
+                  </span>
+                </div>
+                <p className="mt-2 text-[15px] leading-[1.68] text-foreground/85">
+                  {post.summary}
+                </p>
+              </div>
             </Link>
           ))}
         </div>
-      </div>
-    </PageContainer>
+      </SectionBlock>
+    </StructuredFrame>
   )
 }
