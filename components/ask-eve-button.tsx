@@ -3,13 +3,15 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { DotmSquare3 } from "@/components/ui/dotm-square-3"
+
 function AskEveButton({
   prompt,
-  children,
+  children = "Ask Agent",
   className,
 }: {
   prompt: string
-  children: React.ReactNode
+  children?: React.ReactNode
   className?: string
 }) {
   return (
@@ -21,11 +23,12 @@ function AskEveButton({
         )
       }}
       className={cn(
-        "link-underline inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-opacity hover:opacity-80",
+        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-line bg-background px-3 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/35 hover:bg-accent/60",
         className
       )}
     >
-      {children}
+      <DotmSquare3 size={12} dotSize={1.8} animated={false} />
+      <span>{children}</span>
     </button>
   )
 }

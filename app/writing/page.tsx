@@ -56,7 +56,6 @@ export default function WritingIndexPage() {
             >
               <EditorialCover
                 lines={post.coverLines}
-                variant="thumbnail"
                 className="transition-colors group-hover:border-foreground/30"
               />
 

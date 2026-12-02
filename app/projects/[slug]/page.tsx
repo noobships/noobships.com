@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ArrowUpRight } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, FileText } from "lucide-react"
 
 import { SITE_CONFIG } from "@/config/site"
 import { PROJECTS, getProjectBySlug } from "@/data/profile"
@@ -9,7 +9,6 @@ import { absoluteUrl } from "@/lib/site-url"
 import { ArticleBlocks, slugifyHeading } from "@/components/article-blocks"
 import { AskEveButton } from "@/components/ask-eve-button"
 import { getStackItemIcon } from "@/components/brand-icons"
-import { EditorialCover } from "@/components/editorial-cover"
 import { JsonLd } from "@/components/json-ld"
 import { ProjectMark } from "@/components/portfolio/project-mark"
 import { StructuredFrame } from "@/components/rail-shell"
@@ -116,57 +115,55 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         </div>
 
         <article id="top" className="flex-1">
-          <header className="space-y-4 border-b border-line px-5 py-8 sm:px-7 sm:py-10">
-            <div className="flex items-start gap-3.5">
+          <header className="border-b border-line pt-8 pb-7 sm:pt-11 sm:pb-9">
+            <div className="mb-5 flex flex-col items-center gap-3">
               <ProjectMark
                 id={project.id}
                 grayscaleHover={false}
-                className="mt-1 size-10"
+                className="size-10"
               />
-              <div className="min-w-0 flex-1 space-y-2">
-                <h1 className="text-[28px] font-medium tracking-[-0.03em] leading-[1.12] text-foreground sm:text-[36px]">
-                  {project.name}
-                </h1>
-                <p className="text-[15.5px] leading-[1.65] text-muted-foreground">
-                  {project.tagline}
-                </p>
-              </div>
+              <p className="text-center text-[13px] text-muted-foreground tabular-nums">
+                {project.year} · {project.readingTime}
+              </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[13px] text-muted-foreground tabular-nums">
-              <span>
-                {project.year} · {project.readingTime}
-              </span>
+            <div className="border-y border-dashed border-line px-5 py-7 text-center sm:px-8 sm:py-9">
+              <h1 className="text-[clamp(2.1rem,6vw,3.5rem)] font-medium tracking-[-0.048em] leading-[1.04] text-foreground">
+                {project.name}
+              </h1>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-4">
-                {project.links.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-underline inline-flex items-center gap-0.5 font-medium text-foreground"
-                  >
-                    <span>{link.label}</span>
-                    <ArrowUpRight className="size-3.5 text-muted-foreground" />
-                  </a>
-                ))}
-                <AskEveButton
-                  prompt={`Give me a crisp breakdown and key highlights of Salman's project "${project.name}" (slug: ${project.id}).`}
-                >
-                  Summarize with AI
-                </AskEveButton>
+            <p className="mx-auto max-w-[54ch] px-5 pt-6 text-center text-[15px] leading-[1.65] text-muted-foreground sm:px-7">
+              {project.tagline}
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 px-5 sm:px-7">
+              <AskEveButton
+                prompt={`Give me a crisp breakdown and key highlights of this project ("${project.name}").`}
+              >
+                Ask Agent
+              </AskEveButton>
+              {project.links.map((link) => (
                 <a
-                  href={`/projects/${project.id}.md`}
-                  className="link-underline font-mono text-xs text-muted-foreground hover:text-foreground"
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-background px-3 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/35 hover:bg-accent/60"
                 >
-                  .md
+                  <span>{link.label}</span>
+                  <ArrowUpRight className="size-3.5 text-muted-foreground" />
                 </a>
-              </div>
+              ))}
+              <a
+                href={`/projects/${project.id}.md`}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-background px-3 text-[12.5px] font-medium text-muted-foreground transition-colors hover:border-foreground/35 hover:bg-accent/60 hover:text-foreground"
+              >
+                <FileText className="size-3.5" />
+                <span>Markdown</span>
+              </a>
             </div>
           </header>
-
-          <EditorialCover lines={project.coverLines} variant="hero" />
 
           <ArticleBlocks blocks={project.blocks} />
 

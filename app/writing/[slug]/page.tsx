@@ -1,14 +1,14 @@
+import * as React from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, FileText } from "lucide-react"
 
 import { SITE_CONFIG } from "@/config/site"
 import { BLOG_POSTS, getPostBySlug } from "@/data/posts"
 import { absoluteUrl } from "@/lib/site-url"
 import { ArticleBlocks, slugifyHeading } from "@/components/article-blocks"
 import { AskEveButton } from "@/components/ask-eve-button"
-import { EditorialCover } from "@/components/editorial-cover"
 import { JsonLd } from "@/components/json-ld"
 import { StructuredFrame } from "@/components/rail-shell"
 import {
@@ -110,38 +110,41 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         </div>
 
         <article id="top" className="flex-1">
-          <header className="space-y-4 border-b border-line px-5 py-8 sm:px-7 sm:py-10">
-            <div className="space-y-3">
-              <h1 className="text-[28px] font-medium tracking-[-0.03em] leading-[1.12] text-foreground sm:text-[36px]">
-                {post.title}
+          <header className="border-b border-line pt-8 pb-7 sm:pt-11 sm:pb-9">
+            <p className="mb-5 text-center text-[13px] text-muted-foreground tabular-nums">
+              {post.date} · {post.readingTime}
+            </p>
+
+            <div className="border-y border-dashed border-line px-5 py-7 text-center sm:px-8 sm:py-9">
+              <h1 className="text-[clamp(2rem,5.8vw,3.35rem)] font-medium tracking-[-0.048em] leading-[1.04] text-foreground">
+                {post.coverLines.map((line, index) => (
+                  <React.Fragment key={index}>
+                    {index > 0 ? <br /> : null}
+                    {line}
+                  </React.Fragment>
+                ))}
               </h1>
-              <p className="text-[15.5px] leading-[1.65] text-muted-foreground">
-                {post.summary}
-              </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[13px] text-muted-foreground tabular-nums">
-              <span>
-                {post.date} · {post.readingTime}
-              </span>
+            <p className="mx-auto max-w-[54ch] px-5 pt-6 text-center text-[15px] leading-[1.65] text-muted-foreground sm:px-7">
+              {post.summary}
+            </p>
 
-              <div className="flex items-center gap-4">
-                <AskEveButton
-                  prompt={`Give me a crisp TL;DR summary and key takeaways of Salman's essay "${post.title}" (slug: ${post.slug}).`}
-                >
-                  Summarize with AI
-                </AskEveButton>
-                <a
-                  href={`/writing/${post.slug}.md`}
-                  className="link-underline font-mono text-xs text-muted-foreground hover:text-foreground"
-                >
-                  .md
-                </a>
-              </div>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 px-5 sm:px-7">
+              <AskEveButton
+                prompt={`Give me a crisp TL;DR summary and key takeaways of this essay ("${post.title}").`}
+              >
+                Ask Agent
+              </AskEveButton>
+              <a
+                href={`/writing/${post.slug}.md`}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-background px-3 text-[12.5px] font-medium text-muted-foreground transition-colors hover:border-foreground/35 hover:bg-accent/60 hover:text-foreground"
+              >
+                <FileText className="size-3.5" />
+                <span>Markdown</span>
+              </a>
             </div>
           </header>
-
-          <EditorialCover lines={post.coverLines} variant="hero" />
 
           <ArticleBlocks blocks={post.blocks} />
         </article>

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { usePathname } from "next/navigation"
 import {
   Drawer,
   DrawerBackdrop,
@@ -18,10 +19,42 @@ import {
 import { morphChanges } from "lunato"
 import { ArrowUp, RotateCcw, Square, X } from "lucide-react"
 
-import { SITE_CONFIG } from "@/config/site"
 import { useAppSound } from "@/components/sound-provider"
 import { DotmSquare3 } from "@/components/ui/dotm-square-3"
 import { Kbd } from "@/components/ui/kbd"
+
+function buildPageContext(pathname: string): Record<string, string> {
+  const pageTitle = typeof document !== "undefined" ? document.title : ""
+  const writingMatch = pathname.match(/^\/writing\/([^/]+)$/)
+  if (writingMatch) {
+    return {
+      pathname,
+      pageType: "blog-post",
+      slug: writingMatch[1],
+      pageTitle,
+    }
+  }
+
+  const projectMatch = pathname.match(/^\/projects\/([^/]+)$/)
+  if (projectMatch) {
+    return {
+      pathname,
+      pageType: "project-breakdown",
+      slug: projectMatch[1],
+      pageTitle,
+    }
+  }
+
+  if (pathname === "/writing") {
+    return { pathname, pageType: "writing-index", pageTitle }
+  }
+
+  if (pathname === "/") {
+    return { pathname, pageType: "home", pageTitle }
+  }
+
+  return { pathname, pageType: "page", pageTitle }
+}
 
 const TOOL_LABELS: Record<string, string> = {
   get_portfolio_data: "Reading portfolio",
@@ -68,6 +101,7 @@ function extractFocusTarget(
 }
 
 function EveAgentDock() {
+  const pathname = usePathname() ?? "/"
   const { play } = useAppSound()
   const [open, setOpen] = React.useState(false)
   const [draft, setDraft] = React.useState("")
@@ -155,12 +189,14 @@ function EveAgentDock() {
       setDraft("")
       play("send")
       try {
-        await agent.send(trimmed)
+        await agent.send(trimmed, {
+          clientContext: buildPageContext(pathname),
+        })
       } catch {
         // Error surfaced cleanly via agent.error
       }
     },
-    [agent, isResuming, open, play]
+    [agent, isResuming, open, pathname, play]
   )
 
   React.useEffect(() => {
@@ -231,8 +267,8 @@ function EveAgentDock() {
               type="text"
               value={draft}
               onChange={handleDockChange}
-              placeholder="Ask Salman's AI..."
-              aria-label={`Ask Salman's AI about ${SITE_CONFIG.name}`}
+              placeholder="Ask Agent..."
+              aria-label="Ask Agent"
               className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
             />
 
@@ -287,7 +323,7 @@ function EveAgentDock() {
         <DrawerBackdrop className="fixed inset-0 z-50 bg-background/55 backdrop-blur-[3px] transition-opacity duration-200 data-[closed]:opacity-0" />
 
         <DrawerContent
-          aria-label="Salman's AI assistant"
+          aria-label="Agent"
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex flex-col bg-background/96 text-foreground backdrop-blur-xl outline-none",
             "h-dvh w-full",
@@ -313,7 +349,7 @@ function EveAgentDock() {
               />
 
               <DrawerTitle className="text-[14px] font-medium tracking-tight text-foreground">
-                Salman&apos;s AI
+                Agent
               </DrawerTitle>
 
               {isBusy ? (
@@ -487,7 +523,7 @@ function EveAgentDock() {
                 value={draft}
                 onChange={handleDrawerInputChange}
                 disabled={isResuming}
-                placeholder="Ask anything about Salman..."
+                placeholder="Ask anything..."
                 aria-label="Message"
                 className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground"
               />
