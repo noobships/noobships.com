@@ -16,18 +16,12 @@ import {
   useEveAgent,
 } from "eve/react"
 import { morphChanges } from "lunato"
-import { ArrowUp, ArrowUpRight, RotateCcw, Square, X } from "lucide-react"
+import { ArrowUp, RotateCcw, Square, X } from "lucide-react"
 
 import { SITE_CONFIG } from "@/config/site"
 import { useAppSound } from "@/components/sound-provider"
 import { DotmSquare3 } from "@/components/ui/dotm-square-3"
 import { Kbd } from "@/components/ui/kbd"
-
-const STARTER_PROMPTS = [
-  "What has Salman shipped recently?",
-  "Tell me about ReacherX",
-  "How does he work across design and engineering?",
-] as const
 
 const TOOL_LABELS: Record<string, string> = {
   get_portfolio_data: "Reading portfolio",
@@ -169,6 +163,18 @@ function EveAgentDock() {
     [agent, isResuming, open, play]
   )
 
+  React.useEffect(() => {
+    function onAskEve(event: Event) {
+      const detail = (event as CustomEvent<{ prompt?: string }>).detail
+      const prompt = detail?.prompt?.trim()
+      if (!prompt) return
+      void sendText(prompt)
+    }
+
+    window.addEventListener("noobships:ask-eve", onAskEve)
+    return () => window.removeEventListener("noobships:ask-eve", onAskEve)
+  }, [sendText])
+
   const handleDockChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const nextValue = event.target.value
     setDraft(nextValue)
@@ -281,7 +287,7 @@ function EveAgentDock() {
         <DrawerBackdrop className="fixed inset-0 z-50 bg-background/55 backdrop-blur-[3px] transition-opacity duration-200 data-[closed]:opacity-0" />
 
         <DrawerContent
-          aria-label={`Salman's AI assistant`}
+          aria-label="Salman's AI assistant"
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex flex-col bg-background/96 text-foreground backdrop-blur-xl outline-none",
             "h-dvh w-full",
@@ -345,31 +351,21 @@ function EveAgentDock() {
             </div>
           </div>
 
-          {/* Body: calm minimal empty state or active conversation */}
+          {/* Body: Vercel-style clean centered display headline when empty, transcript once active */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto px-4 py-5 sm:px-5"
+            className={cn(
+              "flex-1 overflow-y-auto",
+              hasMessages ? "px-4 py-5 sm:px-5" : "flex items-center py-10 sm:py-14"
+            )}
           >
             {!hasMessages ? (
-              <div className="space-y-5">
-                <p className="text-[14.5px] leading-relaxed text-muted-foreground">
-                  Ask anything about Salman&apos;s work, stack, or experience.
+              <div className="w-full border-y border-dashed border-line px-5 py-7 sm:px-6 sm:py-9">
+                <p className="text-center text-[clamp(1.8rem,5.5vw,2.5rem)] font-medium tracking-[-0.045em] leading-[1.06] text-foreground">
+                  Ask anything
+                  <br />
+                  about Salman.
                 </p>
-
-                <div className="divide-y divide-line border-t border-line">
-                  {STARTER_PROMPTS.map((prompt) => (
-                    <button
-                      key={prompt}
-                      type="button"
-                      data-sound="custom"
-                      onClick={() => void sendText(prompt)}
-                      className="group flex w-full items-center justify-between gap-3 py-3 text-start text-[13.5px] text-foreground transition-colors hover:text-foreground/75"
-                    >
-                      <span>{prompt}</span>
-                      <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
-                    </button>
-                  ))}
-                </div>
               </div>
             ) : (
               <div className="space-y-4">

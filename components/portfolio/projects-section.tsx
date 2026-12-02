@@ -1,28 +1,41 @@
 import { ArrowUpRight } from "lucide-react"
 
 import { PROJECTS } from "@/data/profile"
-import { ShadcnEChartsIcon } from "@/components/brand-icons"
+import {
+  AstraIcon,
+  ReacherXIcon,
+  ShadcnEChartsIcon,
+} from "@/components/brand-icons"
 import {
   SectionBlock,
   SectionHeader,
   SectionTitle,
 } from "@/components/rail-shell"
 
-const PROJECT_LOGOS: Record<string, { src: string; alt: string }> = {
-  reacherx: { src: "/logos/reacherx.jpg", alt: "ReacherX logo" },
-  "astra-2": { src: "/logos/chatly.jpg", alt: "Chatly logo" },
-  "ai-graphs": { src: "/logos/chatly.jpg", alt: "Chatly logo" },
-}
-
 function ProjectMark({ id }: { id: string }) {
-  const logo = PROJECT_LOGOS[id]
-  if (logo) {
+  if (id === "reacherx") {
+    return (
+      <div className="mt-0.5 size-9 shrink-0 overflow-hidden rounded-lg">
+        <ReacherXIcon className="size-full" />
+      </div>
+    )
+  }
+
+  if (id === "astra-2") {
+    return (
+      <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background text-foreground">
+        <AstraIcon className="size-5" />
+      </div>
+    )
+  }
+
+  if (id === "ai-graphs") {
     return (
       <div className="mt-0.5 size-9 shrink-0 overflow-hidden rounded-lg border border-line bg-background">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={logo.src}
-          alt={logo.alt}
+          src="/logos/chatly.jpg"
+          alt="Chatly logo"
           width={36}
           height={36}
           className="size-full object-cover grayscale transition-[filter] duration-300 group-hover/project:grayscale-0"
@@ -32,8 +45,8 @@ function ProjectMark({ id }: { id: string }) {
   }
 
   return (
-    <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
-      <ShadcnEChartsIcon className="size-4.5 text-foreground" />
+    <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background text-foreground">
+      <ShadcnEChartsIcon className="size-4.5" />
     </div>
   )
 }

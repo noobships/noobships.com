@@ -3,6 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { Moon, Sun, Volume2, VolumeX } from "lucide-react"
+import { motion, useScroll, useSpring } from "motion/react"
 import { useTheme } from "next-themes"
 
 import { SITE_CONFIG } from "@/config/site"
@@ -19,6 +20,12 @@ import {
 function SiteHeader() {
   const { resolvedTheme, setTheme } = useTheme()
   const { enabled: soundEnabled, toggleEnabled, play } = useAppSound()
+  const { scrollYProgress } = useScroll()
+  const progressScaleX = useSpring(scrollYProgress, {
+    stiffness: 320,
+    damping: 36,
+    restDelta: 0.001,
+  })
 
   const handleToggleTheme = () => {
     play("toggle")
@@ -27,7 +34,7 @@ function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-30 h-(--header-height) w-full border-b border-line bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-full w-full max-w-[768px] items-center justify-between gap-4 border-x border-line px-5 sm:px-7">
+      <div className="relative mx-auto flex h-full w-full max-w-[768px] items-center justify-between gap-4 border-x border-line px-5 sm:px-7">
         <Link
           href="/"
           className="text-[15px] font-medium tracking-[-0.02em] text-foreground transition-opacity hover:opacity-75"
@@ -134,6 +141,13 @@ function SiteHeader() {
             <TooltipContent>GitHub</TooltipContent>
           </Tooltip>
         </div>
+
+        {/* Reading / scroll progress hairline */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: progressScaleX }}
+          className="pointer-events-none absolute inset-x-0 -bottom-px h-[1.5px] origin-left bg-foreground"
+        />
       </div>
     </header>
   )

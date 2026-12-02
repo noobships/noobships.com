@@ -1,5 +1,5 @@
 import { EXPERIENCES } from "@/data/profile"
-import { AgentNodeIcon, DesignSystemIcon } from "@/components/brand-icons"
+import { ReacherXIcon } from "@/components/brand-icons"
 import {
   SectionBlock,
   SectionHeader,
@@ -7,14 +7,23 @@ import {
 } from "@/components/rail-shell"
 
 const COMPANY_LOGOS: Record<string, { src: string; alt: string }> = {
-  ReacherX: { src: "/logos/reacherx.jpg", alt: "ReacherX" },
   ImagineArt: { src: "/logos/imagineart.jpg", alt: "ImagineArt" },
   "GYB Commerce": { src: "/logos/gyb.jpg", alt: "GYB Commerce" },
   DNDEV: { src: "/logos/dndev.jpg", alt: "DNDEV" },
 }
 
 function CompanyLogo({ company }: { company: string }) {
-  const logo = COMPANY_LOGOS[company] ?? COMPANY_LOGOS.ReacherX
+  if (company === "ReacherX") {
+    return (
+      <div className="mt-0.5 size-7 shrink-0 overflow-hidden rounded-md">
+        <ReacherXIcon className="size-full" />
+      </div>
+    )
+  }
+
+  const logo = COMPANY_LOGOS[company]
+  if (!logo) return null
+
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
@@ -24,69 +33,6 @@ function CompanyLogo({ company }: { company: string }) {
       height={28}
       className="mt-0.5 size-7 shrink-0 rounded-md border border-line object-cover grayscale transition-[filter] duration-300 group-hover/company:grayscale-0"
     />
-  )
-}
-
-function RoleMark({ title }: { title: string }) {
-  const lower = title.toLowerCase()
-
-  if (lower.includes("ui/ux")) {
-    return (
-      <div className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-md border border-line bg-background text-muted-foreground">
-        <DesignSystemIcon className="size-3.5" />
-      </div>
-    )
-  }
-
-  if (
-    lower.includes("tooling") ||
-    (lower.includes("founder") && !lower.includes("co-founder"))
-  ) {
-    return (
-      <div className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-md border border-line bg-background text-muted-foreground">
-        <AgentNodeIcon className="size-3.5" />
-      </div>
-    )
-  }
-
-  if (lower.includes("product manager")) {
-    return (
-      <div className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-md border border-line bg-background text-muted-foreground">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-          className="size-3.5"
-        >
-          <path
-            d="M12 3 20 7.5 12 12 4 7.5 12 3ZM4 12.5 12 17l8-4.5M4 16.5 12 21l8-4.5"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
-    )
-  }
-
-  return (
-    <div className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-md border border-line bg-background text-muted-foreground">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        aria-hidden="true"
-        className="size-3.5"
-      >
-        <path
-          d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </div>
   )
 }
 
@@ -121,16 +67,22 @@ function ExperienceSection() {
                 return (
                   <div
                     key={`${company.company}-${role.title}`}
-                    className="relative flex items-start gap-3.5"
+                    className="relative flex items-start gap-3"
                   >
                     {hasNext ? (
                       <span
                         aria-hidden="true"
-                        className="absolute top-6 -bottom-6 start-[11.5px] w-px bg-line"
+                        className="absolute top-3 -bottom-8 start-[13.5px] w-px bg-line"
                       />
                     ) : null}
 
-                    <RoleMark title={role.title} />
+                    {/* Clean minimal timeline point aligned directly under the 28px company logo */}
+                    <div
+                      aria-hidden="true"
+                      className="relative z-10 flex w-7 shrink-0 justify-center pt-[7px]"
+                    >
+                      <span className="size-[7px] rounded-full bg-foreground/75 ring-4 ring-background" />
+                    </div>
 
                     <div className="min-w-0 flex-1 space-y-2.5">
                       <div className="space-y-0.5">

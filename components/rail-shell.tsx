@@ -45,7 +45,7 @@ function SectionBlock({
   return (
     <section
       data-slot="section-block"
-      className={cn("border-b border-line", className)}
+      className={cn("border-b border-line last:border-b-0", className)}
       {...props}
     />
   )

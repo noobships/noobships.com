@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { SITE_CONFIG } from "@/config/site"
+import { SiteFooterWordmark } from "@/components/site-footer-wordmark"
 
 function SiteFooter() {
   return (
@@ -86,14 +87,7 @@ function SiteFooter() {
           </div>
         </div>
 
-        <div className="select-none overflow-hidden px-5 pt-8 pb-24 sm:px-7 sm:pt-10">
-          <p
-            aria-hidden="true"
-            className="text-center text-[clamp(3.6rem,13.5vw,7.4rem)] font-medium tracking-[-0.055em] leading-[0.86] text-foreground/[0.07] transition-colors duration-300 hover:text-foreground/[0.12]"
-          >
-            {SITE_CONFIG.handle}
-          </p>
-        </div>
+        <SiteFooterWordmark />
       </div>
     </footer>
   )
