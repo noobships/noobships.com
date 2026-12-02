@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools"
 import { z } from "zod"
 
 import { SITE_CONFIG } from "../../config/site"
-import { BLOG_POSTS, getPostBySlug } from "../../data/posts"
+import { BLOG_POSTS, getPostBySlug, type PostBlock } from "../../data/posts"
 import {
   ACHIEVEMENTS,
   BIO_PARAGRAPHS,
@@ -10,10 +10,11 @@ import {
   EXPERIENCES,
   PROJECTS,
   STACK_GROUPS,
+  getProjectBySlug,
 } from "../../data/profile"
 
-function renderPostBody(post: (typeof BLOG_POSTS)[number]) {
-  return post.blocks
+function renderBlocks(blocks: readonly PostBlock[]) {
+  return blocks
     .map((block) => {
       if (block.type === "h2") return `## ${block.text}`
       if (block.type === "quote") return `> ${block.text}`
@@ -33,17 +34,36 @@ function serializePost(post: (typeof BLOG_POSTS)[number]) {
     date: post.date,
     readingTime: post.readingTime,
     summary: post.summary,
-    content: renderPostBody(post),
+    content: renderBlocks(post.blocks),
+  }
+}
+
+function serializeProject(project: (typeof PROJECTS)[number]) {
+  return {
+    slug: project.id,
+    url: `/projects/${project.id}`,
+    name: project.name,
+    tagline: project.tagline,
+    description: project.description,
+    year: project.year,
+    role: project.role,
+    readingTime: project.readingTime,
+    highlight: project.highlight,
+    metrics: project.metrics,
+    tags: project.tags,
+    links: project.links,
+    content: renderBlocks(project.blocks),
   }
 }
 
 export default defineTool({
   description:
-    "Read structured, up-to-date data from Salman's portfolio including full blog post content for a specific topic (all, projects, experience, stack, achievements, curve, writing, essay, or contact).",
+    "Read structured, up-to-date data from Salman's portfolio including full project breakdowns and blog post content for a specific topic (all, projects, project, experience, stack, achievements, curve, writing, essay, or contact).",
   inputSchema: z.object({
     topic: z.enum([
       "all",
       "projects",
+      "project",
       "experience",
       "stack",
       "achievements",
@@ -56,7 +76,7 @@ export default defineTool({
       .string()
       .optional()
       .describe(
-        "Optional blog post slug when topic is 'essay' (e.g. 'always-better-than-the-last')."
+        "Optional slug when topic is 'essay' (e.g. 'always-better-than-the-last') or 'project' (e.g. 'reacherx', 'shadcn-echarts', 'astra-2', 'ai-graphs')."
       ),
   }),
   async execute({ topic, slug }) {
@@ -75,7 +95,7 @@ export default defineTool({
             github: SITE_CONFIG.githubUrl,
             linkedin: SITE_CONFIG.linkedinUrl,
           },
-          projects: PROJECTS,
+          projects: PROJECTS.map(serializeProject),
           experiences: EXPERIENCES,
           stack: STACK_GROUPS,
           achievements: ACHIEVEMENTS,
@@ -83,7 +103,17 @@ export default defineTool({
           posts: BLOG_POSTS.map(serializePost),
         }
       case "projects":
-        return { projects: PROJECTS }
+        return { projects: PROJECTS.map(serializeProject) }
+      case "project": {
+        const project = slug ? getProjectBySlug(slug) : PROJECTS[0]
+        if (!project) {
+          return {
+            error: "Project not found",
+            availableSlugs: PROJECTS.map((p) => p.id),
+          }
+        }
+        return { project: serializeProject(project) }
+      }
       case "experience":
         return { experiences: EXPERIENCES }
       case "stack":

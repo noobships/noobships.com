@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Moon, Sun, Volume2, VolumeX } from "lucide-react"
 import { motion, useScroll, useSpring } from "motion/react"
 import { useTheme } from "next-themes"
@@ -17,15 +18,30 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
-function SiteHeader() {
-  const { resolvedTheme, setTheme } = useTheme()
-  const { enabled: soundEnabled, toggleEnabled, play } = useAppSound()
+const DETAIL_PAGE_PATTERN = /^\/(writing|projects)\/[^/]+$/
+
+function ReadingProgressBar() {
   const { scrollYProgress } = useScroll()
   const progressScaleX = useSpring(scrollYProgress, {
     stiffness: 320,
     damping: 36,
     restDelta: 0.001,
   })
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX: progressScaleX }}
+      className="pointer-events-none absolute inset-x-0 -bottom-px h-[1.5px] origin-left bg-foreground"
+    />
+  )
+}
+
+function SiteHeader() {
+  const pathname = usePathname()
+  const { resolvedTheme, setTheme } = useTheme()
+  const { enabled: soundEnabled, toggleEnabled, play } = useAppSound()
+  const showReadingProgress = DETAIL_PAGE_PATTERN.test(pathname ?? "")
 
   const handleToggleTheme = () => {
     play("toggle")
@@ -142,12 +158,7 @@ function SiteHeader() {
           </Tooltip>
         </div>
 
-        {/* Reading / scroll progress hairline */}
-        <motion.div
-          aria-hidden="true"
-          style={{ scaleX: progressScaleX }}
-          className="pointer-events-none absolute inset-x-0 -bottom-px h-[1.5px] origin-left bg-foreground"
-        />
+        {showReadingProgress ? <ReadingProgressBar key={pathname} /> : null}
       </div>
     </header>
   )

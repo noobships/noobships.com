@@ -54,6 +54,15 @@ const nextConfig: NextConfig = {
           has: [acceptsMarkdown],
         },
         {
+          source: "/projects/:slug.md",
+          destination: "/projects-md/:slug",
+        },
+        {
+          source: "/projects/:slug",
+          destination: "/projects-md/:slug",
+          has: [acceptsMarkdown],
+        },
+        {
           source: "/writing",
           destination: "/writing.md",
           has: [acceptsMarkdown],

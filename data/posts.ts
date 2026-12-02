@@ -7,6 +7,7 @@ export interface PostBlock {
 export interface BlogPost {
   slug: string
   title: string
+  coverLines: readonly string[]
   date: string
   readingTime: string
   summary: string
@@ -17,6 +18,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "always-better-than-the-last",
     title: "Always Better Than the Last",
+    coverLines: ["Always better", "than the last."],
     date: "Dec 2026",
     readingTime: "4 min read",
     summary:
@@ -44,7 +46,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
       {
         type: "p",
-        text: "That is why I keep this standard front and center on the homepage of this site. It is a public constraint. Every chapter has to earn a higher bar than the one before it.",
+        text: "I treat this standard as a public constraint. Every chapter and every shipped release has to earn a higher bar than the one before it.",
       },
       {
         type: "h2",
@@ -60,7 +62,7 @@ export const BLOG_POSTS: BlogPost[] = [
           "In 2022, I obsessed over craft fundamentals and production design systems across Ant Design, Material 3, Polaris, and Carbon.",
           "In 2023, I got tired of good designs breaking during handoff, so I co-founded DNDEV and started owning both the pixels and the full-stack code.",
           "In 2024, I stepped up as Lead Software Design Engineer at GYB Commerce, leading a cross-functional team of designers and engineers across fintech, marketplaces, and mobile apps for clients in four countries with a 100% satisfaction rate.",
-          "In 2025, I finished my CS degree and shifted from client work to building in public: launching ReacherX (selected for the Convex Open Source Program) and publishing shadcn-echarts, which now powers the curve on this page.",
+          "In 2025, I finished my CS degree and shifted from client work to building in public: launching ReacherX (selected for the Convex Open Source Program) and publishing shadcn-echarts.",
           "In 2026, I went deep into AI-native software, shipping AI Graphs for Chatly, building Astra 2.0 for internal on-demand analytics, and earning Microsoft Certified: Azure AI Engineer Associate.",
         ],
       },

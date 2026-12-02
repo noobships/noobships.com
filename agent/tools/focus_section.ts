@@ -6,7 +6,6 @@ export default defineTool({
     "Scroll and highlight a specific section on Salman's portfolio page for the visitor.",
   inputSchema: z.object({
     section: z.enum([
-      "curve",
       "projects",
       "writing",
       "experience",

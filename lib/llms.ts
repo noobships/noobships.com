@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from "@/config/site"
-import { BLOG_POSTS, getPostBySlug } from "@/data/posts"
+import { BLOG_POSTS, getPostBySlug, type PostBlock } from "@/data/posts"
 import {
   ACHIEVEMENTS,
   BIO_PARAGRAPHS,
@@ -7,8 +7,22 @@ import {
   EXPERIENCES,
   PROJECTS,
   STACK_GROUPS,
+  getProjectBySlug,
 } from "@/data/profile"
 import { absoluteUrl } from "@/lib/site-url"
+
+function renderBlocksMarkdown(blocks: readonly PostBlock[]): string {
+  return blocks
+    .map((block) => {
+      if (block.type === "h2") return `## ${block.text}`
+      if (block.type === "quote") return `> ${block.text}`
+      if (block.type === "list" && block.items) {
+        return block.items.map((item) => `- ${item}`).join("\n")
+      }
+      return block.text ?? ""
+    })
+    .join("\n\n")
+}
 
 export function markdownResponse(body: string, status = 200) {
   return new Response(body, {
@@ -22,6 +36,11 @@ export function markdownResponse(body: string, status = 200) {
 }
 
 export function renderLlmsIndex(): string {
+  const projectLinks = PROJECTS.map(
+    (project) =>
+      `- [${project.name}](${absoluteUrl(`/projects/${project.id}.md`)}): ${project.tagline}`
+  ).join("\n")
+
   const postLinks = BLOG_POSTS.map(
     (post) =>
       `- [${post.title}](${absoluteUrl(`/writing/${post.slug}.md`)}): ${post.summary}`
@@ -48,6 +67,10 @@ export function renderLlmsIndex(): string {
 - [Experience](${absoluteUrl("/experience.md")}): Full career history across ReacherX, ImagineArt (formerly Vyro, including Chatly), GYB Commerce, and DNDEV.
 - [Writing Index](${absoluteUrl("/writing.md")}): All essays and technical writing.
 - [RSS Feed](${absoluteUrl("/rss")}): Subscribe to new writing.
+
+## Project Breakdowns
+
+${projectLinks}
 
 ## Writing
 
@@ -146,20 +169,32 @@ export function renderWritingIndexMarkdown(): string {
   return `# Writing (${SITE_CONFIG.name})\n\n${list}\n`
 }
 
+export function renderProjectMarkdown(slug: string): string | null {
+  const project = getProjectBySlug(slug)
+  if (!project) return null
+
+  const links = project.links
+    .map((l) => `[${l.label}](${l.href})`)
+    .join(" · ")
+  const body = renderBlocksMarkdown(project.blocks)
+
+  return `# ${project.name}
+
+By ${SITE_CONFIG.name} (${SITE_CONFIG.handle}) · ${project.role} · ${project.year} · ${project.readingTime}
+Canonical: ${absoluteUrl(`/projects/${project.id}`)}
+${links ? `Links: ${links}\n` : ""}Stack: ${project.tags.join(", ")}
+
+> ${project.tagline}
+
+${body}
+`
+}
+
 export function renderPostMarkdown(slug: string): string | null {
   const post = getPostBySlug(slug)
   if (!post) return null
 
-  const body = post.blocks
-    .map((block) => {
-      if (block.type === "h2") return `## ${block.text}`
-      if (block.type === "quote") return `> ${block.text}`
-      if (block.type === "list" && block.items) {
-        return block.items.map((item) => `- ${item}`).join("\n")
-      }
-      return block.text ?? ""
-    })
-    .join("\n\n")
+  const body = renderBlocksMarkdown(post.blocks)
 
   return `# ${post.title}
 

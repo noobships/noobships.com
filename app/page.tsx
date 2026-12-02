@@ -5,7 +5,6 @@ import { GitHubCoverSection } from "@/components/portfolio/github-cover-section"
 import { ProfileHeader } from "@/components/portfolio/profile-header"
 import { ProjectsSection } from "@/components/portfolio/projects-section"
 import { StackAndAchievementsSection } from "@/components/portfolio/stack-achievements-section"
-import { UpwardCurveSection } from "@/components/portfolio/upward-curve-section"
 import { WritingSection } from "@/components/portfolio/writing-section"
 import { SectionDivider, StructuredFrame } from "@/components/rail-shell"
 import {
@@ -16,7 +15,6 @@ import {
 
 const HOME_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
-  { id: "curve", label: "Principle" },
   { id: "projects", label: "Projects" },
   { id: "writing", label: "Writing" },
   { id: "experience", label: "Experience" },
@@ -42,8 +40,6 @@ export default function HomePage() {
         <MobileTocBar items={HOME_TOC} />
         <GitHubCoverSection />
         <ProfileHeader />
-        <SectionDivider />
-        <UpwardCurveSection />
         <SectionDivider />
         <ProjectsSection />
         <SectionDivider />

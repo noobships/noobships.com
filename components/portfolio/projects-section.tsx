@@ -1,55 +1,13 @@
+import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
 import { PROJECTS } from "@/data/profile"
-import {
-  AstraIcon,
-  ReacherXIcon,
-  ShadcnEChartsIcon,
-} from "@/components/brand-icons"
+import { ProjectMark } from "@/components/portfolio/project-mark"
 import {
   SectionBlock,
   SectionHeader,
   SectionTitle,
 } from "@/components/rail-shell"
-
-function ProjectMark({ id }: { id: string }) {
-  if (id === "reacherx") {
-    return (
-      <div className="mt-0.5 size-9 shrink-0 overflow-hidden rounded-lg">
-        <ReacherXIcon className="size-full" />
-      </div>
-    )
-  }
-
-  if (id === "astra-2") {
-    return (
-      <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background text-foreground">
-        <AstraIcon className="size-5" />
-      </div>
-    )
-  }
-
-  if (id === "ai-graphs") {
-    return (
-      <div className="mt-0.5 size-9 shrink-0 overflow-hidden rounded-lg border border-line bg-background">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logos/chatly.jpg"
-          alt="Chatly logo"
-          width={36}
-          height={36}
-          className="size-full object-cover grayscale transition-[filter] duration-300 group-hover/project:grayscale-0"
-        />
-      </div>
-    )
-  }
-
-  return (
-    <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background text-foreground">
-      <ShadcnEChartsIcon className="size-4.5" />
-    </div>
-  )
-}
 
 function ProjectsSection() {
   return (
@@ -78,15 +36,20 @@ function ProjectsSection() {
           return (
             <article
               key={project.id}
-              className="group/project flex items-start gap-4 px-5 py-6 sm:px-7"
+              className="group/project relative flex items-start gap-4 px-5 py-6 transition-colors hover:bg-accent/40 sm:px-7"
             >
-              <ProjectMark id={project.id} />
+              <ProjectMark id={project.id} className="mt-0.5" />
 
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <div className="space-y-0.5">
                     <h3 className="text-[16px] font-medium tracking-[-0.015em] text-foreground">
-                      {project.name}
+                      <Link
+                        href={`/projects/${project.id}`}
+                        className="after:absolute after:inset-0 group-hover/project:underline group-hover/project:decoration-foreground/40 group-hover/project:underline-offset-4"
+                      >
+                        {project.name}
+                      </Link>
                     </h3>
                     <p className="text-[13px] text-muted-foreground tabular-nums">
                       {metaParts.join(" · ")}
@@ -94,7 +57,7 @@ function ProjectsSection() {
                   </div>
 
                   {project.links.length > 0 ? (
-                    <div className="flex items-center gap-4 text-[13px]">
+                    <div className="relative z-10 flex items-center gap-4 text-[13px]">
                       {project.links.map((link) => (
                         <a
                           key={link.href}
