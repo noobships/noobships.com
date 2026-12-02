@@ -1,74 +1,277 @@
-let audioContext: AudioContext | null = null;
-const bufferCache = new Map<string, AudioBuffer>();
-
-export function getAudioContext(): AudioContext {
-  if (!audioContext) {
-    audioContext = new AudioContext();
-  }
-  return audioContext;
+type WebkitWindow = Window & {
+  webkitAudioContext?: typeof AudioContext
 }
 
-export async function decodeAudioData(dataUri: string): Promise<AudioBuffer> {
-  const cached = bufferCache.get(dataUri);
-  if (cached) return cached;
+let audioContext: AudioContext | null = null
+let audioUnlocked = false
+const bufferCache = new Map<string, AudioBuffer>()
+const pendingDecodes = new Map<string, Promise<AudioBuffer | null>>()
 
-  const ctx = getAudioContext();
-  const base64 = dataUri.split(",")[1];
-  const binaryString = atob(base64);
-  const bytes = new Uint8Array(binaryString.length);
-  for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
+export function getAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null
+  if (!audioContext) {
+    const AudioCtx =
+      window.AudioContext ?? (window as WebkitWindow).webkitAudioContext
+    if (!AudioCtx) return null
+    audioContext = new AudioCtx()
+  }
+  return audioContext
+}
+
+export function unlockAudioContext(): void {
+  const ctx = getAudioContext()
+  if (!ctx) return
+
+  if (ctx.state === "suspended") {
+    void ctx.resume().catch(() => {})
   }
 
-  const audioBuffer = await ctx.decodeAudioData(bytes.buffer.slice(0));
-  bufferCache.set(dataUri, audioBuffer);
-  return audioBuffer;
+  if (audioUnlocked) return
+  audioUnlocked = true
+
+  try {
+    // Playing a 1-sample silent buffer synchronously inside a user gesture
+    // permanently unlocks WebKit / Safari AudioContext output.
+    const silent = ctx.createBuffer(1, 1, 22050)
+    const source = ctx.createBufferSource()
+    source.buffer = silent
+    source.connect(ctx.destination)
+    source.start(0)
+  } catch {
+    audioUnlocked = false
+  }
+}
+
+function hasAudibleSignal(buffer: AudioBuffer): boolean {
+  if (buffer.length === 0 || buffer.duration <= 0) return false
+  const channel = buffer.getChannelData(0)
+  let peak = 0
+  for (let i = 0; i < channel.length; i += 1) {
+    const abs = Math.abs(channel[i])
+    if (abs > peak) peak = abs
+    if (peak > 0.002) return true
+  }
+  return false
+}
+
+function decodeBufferCompat(
+  ctx: AudioContext,
+  arrayBuffer: ArrayBuffer
+): Promise<AudioBuffer> {
+  return new Promise((resolve, reject) => {
+    let settled = false
+    const onSuccess = (decoded: AudioBuffer) => {
+      if (settled) return
+      settled = true
+      resolve(decoded)
+    }
+    const onError = (err: unknown) => {
+      if (settled) return
+      settled = true
+      reject(err)
+    }
+
+    try {
+      const maybePromise = ctx.decodeAudioData(arrayBuffer, onSuccess, onError)
+      if (maybePromise && typeof maybePromise.then === "function") {
+        maybePromise.then(onSuccess, onError)
+      }
+    } catch (err) {
+      onError(err)
+    }
+  })
+}
+
+export async function decodeAudioData(
+  dataUri: string
+): Promise<AudioBuffer | null> {
+  const cached = bufferCache.get(dataUri)
+  if (cached) return cached
+
+  const existing = pendingDecodes.get(dataUri)
+  if (existing) return existing
+
+  const ctx = getAudioContext()
+  if (!ctx) return null
+
+  const promise = (async () => {
+    try {
+      const base64 = dataUri.split(",")[1]
+      if (!base64) return null
+
+      const binaryString = atob(base64)
+      const bytes = new Uint8Array(binaryString.length)
+      for (let i = 0; i < binaryString.length; i += 1) {
+        bytes[i] = binaryString.charCodeAt(i)
+      }
+
+      const audioBuffer = await decodeBufferCompat(ctx, bytes.buffer.slice(0))
+      if (!hasAudibleSignal(audioBuffer)) {
+        return null
+      }
+
+      bufferCache.set(dataUri, audioBuffer)
+      return audioBuffer
+    } catch {
+      return null
+    } finally {
+      pendingDecodes.delete(dataUri)
+    }
+  })()
+
+  pendingDecodes.set(dataUri, promise)
+  return promise
+}
+
+export function preloadSounds(dataUris: readonly string[]): void {
+  for (const uri of dataUris) {
+    void decodeAudioData(uri)
+  }
+}
+
+export type FallbackSynthKind = "click" | "tick" | "toggle" | "pop"
+
+function playSynthFallback(
+  ctx: AudioContext,
+  kind: FallbackSynthKind,
+  volume: number,
+  playbackRate: number
+): void {
+  const now = ctx.currentTime
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+
+  const safeVol = Math.min(0.35, Math.max(0.02, volume * 0.55))
+
+  if (kind === "pop") {
+    osc.type = "sine"
+    osc.frequency.setValueAtTime(520 * playbackRate, now)
+    osc.frequency.exponentialRampToValueAtTime(860 * playbackRate, now + 0.055)
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(safeVol, now + 0.006)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + 0.095)
+    return
+  }
+
+  if (kind === "toggle") {
+    osc.type = "triangle"
+    osc.frequency.setValueAtTime(340 * playbackRate, now)
+    osc.frequency.exponentialRampToValueAtTime(190 * playbackRate, now + 0.035)
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(safeVol, now + 0.003)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + 0.05)
+    return
+  }
+
+  // Crisp, ultra-short mechanical micro-click/tick
+  const startFreq = (kind === "tick" ? 1350 : 950) * playbackRate
+  const endFreq = (kind === "tick" ? 420 : 280) * playbackRate
+  const dur = kind === "tick" ? 0.016 : 0.024
+
+  osc.type = "triangle"
+  osc.frequency.setValueAtTime(startFreq, now)
+  osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur)
+
+  gain.gain.setValueAtTime(0.0001, now)
+  gain.gain.linearRampToValueAtTime(safeVol, now + 0.002)
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur)
+
+  osc.connect(gain)
+  gain.connect(ctx.destination)
+  osc.start(now)
+  osc.stop(now + dur + 0.005)
 }
 
 export interface PlaySoundOptions {
-  volume?: number;
-  playbackRate?: number;
-  onEnd?: () => void;
+  volume?: number
+  playbackRate?: number
+  fallback?: FallbackSynthKind
+  onEnd?: () => void
 }
 
 export interface SoundPlayback {
-  stop: () => void;
+  stop: () => void
+}
+
+function startBufferSource(
+  ctx: AudioContext,
+  buffer: AudioBuffer,
+  volume: number,
+  playbackRate: number,
+  onEnd?: () => void
+): SoundPlayback {
+  const source = ctx.createBufferSource()
+  const gain = ctx.createGain()
+
+  source.buffer = buffer
+  source.playbackRate.value = playbackRate
+  gain.gain.value = volume
+
+  source.connect(gain)
+  gain.connect(ctx.destination)
+
+  source.onended = () => {
+    onEnd?.()
+  }
+
+  source.start(0)
+
+  return {
+    stop: () => {
+      try {
+        source.stop()
+      } catch {
+        // No-op if already stopped.
+      }
+    },
+  }
+}
+
+export function playSoundSync(
+  dataUri: string,
+  options: PlaySoundOptions = {}
+): SoundPlayback {
+  const { volume = 1, playbackRate = 1, fallback = "click", onEnd } = options
+  const ctx = getAudioContext()
+  if (!ctx) {
+    return { stop: () => {} }
+  }
+
+  unlockAudioContext()
+
+  const cached = bufferCache.get(dataUri)
+  if (cached) {
+    try {
+      return startBufferSource(ctx, cached, volume, playbackRate, onEnd)
+    } catch {
+      // Fall through to Web Audio synth fallback
+    }
+  }
+
+  // Trigger decode in background for future plays while playing immediate
+  // synchronous fallback so WebKit never loses the user gesture window.
+  void decodeAudioData(dataUri)
+
+  try {
+    playSynthFallback(ctx, fallback, volume, playbackRate)
+  } catch {
+    // Ignore audio errors in restricted environments
+  }
+
+  return { stop: () => {} }
 }
 
 export async function playSound(
   dataUri: string,
   options: PlaySoundOptions = {}
 ): Promise<SoundPlayback> {
-  const { volume = 1, playbackRate = 1, onEnd } = options;
-  const ctx = getAudioContext();
-  if (ctx.state === "suspended") {
-    await ctx.resume();
-  }
-
-  const buffer = await decodeAudioData(dataUri);
-  const source = ctx.createBufferSource();
-  const gain = ctx.createGain();
-
-  source.buffer = buffer;
-  source.playbackRate.value = playbackRate;
-  gain.gain.value = volume;
-
-  source.connect(gain);
-  gain.connect(ctx.destination);
-
-  source.onended = () => {
-    onEnd?.();
-  };
-
-  source.start(0);
-
-  return {
-    stop: () => {
-      try {
-        source.stop();
-      } catch {
-        // No-op if already stopped.
-      }
-    },
-  };
+  return playSoundSync(dataUri, options)
 }

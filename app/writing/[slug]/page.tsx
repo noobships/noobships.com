@@ -112,7 +112,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
             <span>Writing</span>
           </Link>
 
-          <div className="flex items-center gap-3 text-[13px] font-medium text-muted-foreground tabular-nums">
+          <div className="flex items-center gap-3 text-[13px] text-muted-foreground tabular-nums">
             <span>
               {post.date} · {post.readingTime}
             </span>
@@ -125,24 +125,24 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           </div>
         </div>
 
-        <article id="top">
+        <article id="top" className="flex-1">
           <header className="space-y-3 border-b border-line px-5 py-8 sm:px-7 sm:py-10">
-            <h1 className="text-[28px] font-semibold tracking-[-0.03em] leading-[1.12] text-foreground sm:text-[36px]">
+            <h1 className="text-[28px] font-medium tracking-[-0.03em] leading-[1.12] text-foreground sm:text-[36px]">
               {post.title}
             </h1>
-            <p className="text-[16px] leading-[1.65] text-muted-foreground">
+            <p className="text-[15.5px] leading-[1.65] text-muted-foreground">
               {post.summary}
             </p>
           </header>
 
-          <div className="space-y-5 px-5 py-8 text-[15.5px] leading-[1.78] text-foreground/90 sm:px-7 sm:py-10">
+          <div className="space-y-5 px-5 py-8 text-[15.5px] leading-[1.78] text-foreground/85 sm:px-7 sm:py-10">
             {post.blocks.map((block, index) => {
               if (block.type === "h2" && block.text) {
                 return (
                   <h2
                     key={index}
                     id={slugifyHeading(block.text)}
-                    className="pt-5 text-[21px] font-semibold tracking-[-0.025em] text-foreground sm:text-[23px]"
+                    className="pt-5 text-[21px] font-medium tracking-[-0.025em] text-foreground sm:text-[23px]"
                   >
                     {block.text}
                   </h2>
@@ -153,7 +153,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
                 return (
                   <blockquote
                     key={index}
-                    className="my-6 border-s-2 border-foreground ps-4 text-[18px] font-medium tracking-[-0.015em] leading-[1.55] text-foreground"
+                    className="my-6 border-s-2 border-foreground ps-4 text-[17.5px] font-medium tracking-[-0.015em] leading-[1.55] text-foreground"
                   >
                     {block.text}
                   </blockquote>
@@ -162,12 +162,15 @@ export default async function BlogPostPage({ params }: PostPageProps) {
 
               if (block.type === "list" && block.items) {
                 return (
-                  <ul key={index} className="space-y-2.5 ps-1">
+                  <ul
+                    key={index}
+                    className="space-y-2.5 ps-1 text-muted-foreground"
+                  >
                     {block.items.map((item, itemIdx) => (
                       <li key={itemIdx} className="flex gap-3">
                         <span
                           aria-hidden="true"
-                          className="mt-2.75 size-1.5 shrink-0 rounded-full bg-foreground"
+                          className="mt-2.75 size-1.5 shrink-0 rounded-full bg-foreground/60"
                         />
                         <span>{item}</span>
                       </li>

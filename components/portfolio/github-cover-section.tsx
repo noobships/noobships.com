@@ -12,7 +12,7 @@ function GitHubCoverSkeleton() {
   return (
     <div
       id="overview"
-      className="border-b border-line bg-background px-5 pt-5 pb-12 sm:px-7 sm:pt-6 sm:pb-14"
+      className="border-b border-line bg-background px-5 py-5 sm:px-7 sm:py-6"
     >
       <div className="h-[118px] w-full animate-pulse bg-foreground/[0.04]" />
     </div>

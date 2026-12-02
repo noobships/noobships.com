@@ -14,14 +14,14 @@ function StructuredFrame({
     <div
       data-slot="structured-frame"
       className={cn(
-        "mx-auto grid w-full grid-cols-1 min-[1160px]:grid-cols-[1fr_768px_1fr]",
+        "mx-auto grid w-full flex-1 grid-cols-1 min-[1160px]:grid-cols-[1fr_768px_1fr]",
         className
       )}
     >
       <aside className="hidden min-[1160px]:flex min-[1160px]:justify-end pe-7 pt-8 xl:pe-10">
         {sidebar}
       </aside>
-      <div className="mx-auto w-full max-w-[768px] min-w-0 border-x border-line min-[1160px]:mx-0">
+      <div className="mx-auto flex w-full max-w-[768px] min-w-0 flex-col border-x border-line min-[1160px]:mx-0">
         {children}
       </div>
       <div className="hidden min-[1160px]:block" aria-hidden="true" />
@@ -33,7 +33,7 @@ function SectionDivider({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={cn("h-7 w-full border-b border-line dot-band", className)}
+      className={cn("h-6 w-full border-b border-line dot-band", className)}
     />
   )
 }
@@ -59,7 +59,7 @@ function SectionHeader({
     <header
       data-slot="section-header"
       className={cn(
-        "flex items-baseline justify-between gap-4 border-b border-line px-5 py-4 sm:px-7 sm:py-5",
+        "flex items-baseline justify-between gap-4 border-b border-line px-5 py-4 sm:px-7",
         className
       )}
       {...props}
@@ -75,7 +75,7 @@ function SectionTitle({
     <h2
       data-slot="section-title"
       className={cn(
-        "text-[23px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground sm:text-[26px]",
+        "text-[23px] font-medium tracking-[-0.03em] leading-[1.15] text-foreground sm:text-[26px]",
         className
       )}
       {...props}

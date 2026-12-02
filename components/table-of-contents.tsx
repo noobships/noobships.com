@@ -179,15 +179,6 @@ function TableOfContents({
         className
       )}
     >
-      <p
-        className={cn(
-          "mb-2.5 ps-3.5 text-[11px] font-medium tracking-[0.06em] uppercase text-muted-foreground/75",
-          size === "home" ? "block" : "hidden"
-        )}
-      >
-        On this page
-      </p>
-
       <ul className="relative space-y-0.5">
         {items.map((item) => {
           const isActive = activeId === item.id

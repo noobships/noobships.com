@@ -44,35 +44,26 @@ export default function WritingIndexPage() {
       <SectionBlock>
         <SectionHeader>
           <SectionTitle>Writing</SectionTitle>
-          <span className="text-[13px] font-medium text-muted-foreground tabular-nums">
-            {BLOG_POSTS.length} {BLOG_POSTS.length === 1 ? "essay" : "essays"}
-          </span>
         </SectionHeader>
 
         <div className="divide-y divide-line">
-          {BLOG_POSTS.map((post, index) => (
+          {BLOG_POSTS.map((post) => (
             <Link
               key={post.slug}
               href={`/writing/${post.slug}`}
-              className="group flex items-start gap-4 px-5 py-6 transition-colors hover:bg-accent/40 sm:px-7"
+              className="group block space-y-2 px-5 py-6 transition-colors hover:bg-accent/40 sm:px-7"
             >
-              <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-background font-mono text-[13px] font-medium text-foreground tabular-nums">
-                {String(index + 1).padStart(2, "0")}
-              </div>
-
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h1 className="text-[18px] font-semibold tracking-[-0.02em] text-foreground group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4">
-                    {post.title}
-                  </h1>
-                  <span className="text-[13px] font-medium text-muted-foreground tabular-nums">
-                    {post.date} · {post.readingTime}
-                  </span>
-                </div>
-                <p className="text-[15px] leading-[1.68] text-foreground/80">
-                  {post.summary}
+              <div className="space-y-0.5">
+                <h1 className="text-[17px] font-medium tracking-[-0.015em] text-foreground group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4">
+                  {post.title}
+                </h1>
+                <p className="text-[13px] text-muted-foreground tabular-nums">
+                  {post.date} · {post.readingTime}
                 </p>
               </div>
+              <p className="text-[14.5px] leading-[1.68] text-muted-foreground">
+                {post.summary}
+              </p>
             </Link>
           ))}
         </div>

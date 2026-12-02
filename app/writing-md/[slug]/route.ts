@@ -14,7 +14,7 @@ export async function GET(
   const { slug } = await context.params
   const markdown = renderPostMarkdown(slug)
   if (!markdown) {
-    return markdownResponse("# 404 — Not Found\n", 404)
+    return markdownResponse("# 404 Not Found\n", 404)
   }
   return markdownResponse(markdown)
 }

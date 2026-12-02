@@ -6,7 +6,12 @@ import { clickSoftSound } from "@/lib/click-soft"
 import { impactGlassLight000Sound } from "@/lib/impact-glass-light-000"
 import { impactSoftMedium001Sound } from "@/lib/impact-soft-medium-001"
 import { notificationPopSound } from "@/lib/notification-pop"
-import { playSound } from "@/lib/sound-engine"
+import {
+  type FallbackSynthKind,
+  playSoundSync,
+  preloadSounds,
+  unlockAudioContext,
+} from "@/lib/sound-engine"
 
 export type AppSoundName =
   | "click"
@@ -19,26 +24,66 @@ export type AppSoundName =
 
 const SOUND_PRESETS: Record<
   AppSoundName,
-  { dataUri: string; volume: number; rate?: number; jitter?: number }
+  {
+    dataUri: string
+    volume: number
+    rate?: number
+    jitter?: number
+    fallback: FallbackSynthKind
+  }
 > = {
-  click: { dataUri: clickSoftSound.dataUri, volume: 0.24, rate: 1.0 },
+  click: {
+    dataUri: clickSoftSound.dataUri,
+    volume: 0.24,
+    rate: 1.0,
+    fallback: "click",
+  },
   tick: {
     dataUri: clickSoftSound.dataUri,
-    volume: 0.11,
+    volume: 0.14,
     rate: 1.35,
     jitter: 0.05,
+    fallback: "tick",
   },
   key: {
     dataUri: clickSoftSound.dataUri,
-    volume: 0.14,
+    volume: 0.16,
     rate: 1.18,
     jitter: 0.07,
+    fallback: "tick",
   },
-  toggle: { dataUri: impactSoftMedium001Sound.dataUri, volume: 0.26, rate: 1.1 },
-  open: { dataUri: impactSoftMedium001Sound.dataUri, volume: 0.2, rate: 0.92 },
-  send: { dataUri: impactGlassLight000Sound.dataUri, volume: 0.22, rate: 1.12 },
-  receive: { dataUri: notificationPopSound.dataUri, volume: 0.22, rate: 1.0 },
+  toggle: {
+    dataUri: impactSoftMedium001Sound.dataUri,
+    volume: 0.26,
+    rate: 1.1,
+    fallback: "toggle",
+  },
+  open: {
+    dataUri: impactSoftMedium001Sound.dataUri,
+    volume: 0.2,
+    rate: 0.92,
+    fallback: "toggle",
+  },
+  send: {
+    dataUri: impactGlassLight000Sound.dataUri,
+    volume: 0.22,
+    rate: 1.12,
+    fallback: "pop",
+  },
+  receive: {
+    dataUri: notificationPopSound.dataUri,
+    volume: 0.22,
+    rate: 1.0,
+    fallback: "pop",
+  },
 }
+
+const UNIQUE_SOUND_URIS = [
+  clickSoftSound.dataUri,
+  impactSoftMedium001Sound.dataUri,
+  impactGlassLight000Sound.dataUri,
+  notificationPopSound.dataUri,
+] as const
 
 const STORAGE_KEY = "noobships:sound-enabled"
 const SOUND_STORE_EVENT = "noobships:sound-change"
@@ -81,6 +126,44 @@ function SoundProvider({ children }: { children: React.ReactNode }) {
     getServerSoundSnapshot
   )
 
+  // Preload & decode audio buffers early and unlock AudioContext on first gesture (WebKit/Safari)
+  React.useEffect(() => {
+    preloadSounds(UNIQUE_SOUND_URIS)
+
+    const onFirstGesture = () => {
+      unlockAudioContext()
+      preloadSounds(UNIQUE_SOUND_URIS)
+    }
+
+    window.addEventListener("pointerdown", onFirstGesture, {
+      capture: true,
+      passive: true,
+      once: true,
+    })
+    window.addEventListener("touchstart", onFirstGesture, {
+      capture: true,
+      passive: true,
+      once: true,
+    })
+    window.addEventListener("keydown", onFirstGesture, {
+      capture: true,
+      passive: true,
+      once: true,
+    })
+
+    return () => {
+      window.removeEventListener("pointerdown", onFirstGesture, {
+        capture: true,
+      })
+      window.removeEventListener("touchstart", onFirstGesture, {
+        capture: true,
+      })
+      window.removeEventListener("keydown", onFirstGesture, {
+        capture: true,
+      })
+    }
+  }, [])
+
   const setEnabled = React.useCallback((next: boolean) => {
     try {
       window.localStorage.setItem(STORAGE_KEY, String(next))
@@ -102,11 +185,10 @@ function SoundProvider({ children }: { children: React.ReactNode }) {
         ? baseRate + (Math.random() * 2 - 1) * preset.jitter
         : baseRate
 
-      void playSound(preset.dataUri, {
+      playSoundSync(preset.dataUri, {
         volume: preset.volume,
         playbackRate,
-      }).catch(() => {
-        // Ignore autoplay restrictions before first user gesture.
+        fallback: preset.fallback,
       })
     },
     [enabled]

@@ -116,7 +116,7 @@ function GitHubCover({ data }: { data: GitHubContributionsData }) {
   return (
     <div
       id="overview"
-      className="border-b border-line bg-background px-5 pt-5 pb-12 sm:px-7 sm:pt-6 sm:pb-14"
+      className="border-b border-line bg-background px-5 py-5 sm:px-7 sm:py-6"
       onMouseLeave={() => setActiveDay(null)}
     >
       <div className="no-scrollbar overflow-x-auto">

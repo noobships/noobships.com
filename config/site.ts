@@ -5,7 +5,7 @@ export const SITE_CONFIG = {
   role: "Product Designer & Engineer",
   tagline: "Always better than the last.",
   description:
-    "Product designer and engineer with 4+ years of experience taking products from idea to launch — covering UX, design systems, full-stack engineering, and AI agents.",
+    "Product designer and engineer with 4+ years taking software from early concepts and design systems to production code and AI agents.",
   githubUsername: "noobships",
   githubAvatarUrl: "https://github.com/noobships.png?size=400",
   githubUrl: "https://github.com/noobships",

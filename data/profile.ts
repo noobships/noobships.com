@@ -57,8 +57,8 @@ export const TAGLINES = [
 ] as const
 
 export const BIO_PARAGRAPHS = [
-  "I sit at the intersection of design and engineering — creative like a product designer, systematic like a software engineer. Over 4+ years, I have taken products end-to-end from strategy and Figma design systems to production code and distribution.",
-  "My core principle is simple: whatever I ship next must be meaningfully better than what I shipped last. A curve that only moves up.",
+  "Product designer and engineer with 4+ years taking software from early concepts and Figma systems to production code.",
+  "One standard guides everything I build: every next release should be meaningfully better than the last.",
 ] as const
 
 export const CURVE_MILESTONES: CurveMilestone[] = [
@@ -114,7 +114,7 @@ export const CURVE_MILESTONES: CurveMilestone[] = [
     org: "ImagineArt · Vyro · Chatly",
     delta: "AI-Native",
     summary:
-      "Shipped AI Graphs generative UI, built Astra 2.0 internal analytics, and earned Microsoft Certified: Azure AI Engineer Associate.",
+      "Shipped AI Graphs for Chatly, built Astra 2.0 internal analytics, and earned Microsoft Certified: Azure AI Engineer Associate.",
     proof: ["Azure AI Certified", "AI Graphs", "Astra 2.0"],
   },
   {
@@ -136,7 +136,7 @@ export const PROJECTS: ProjectItem[] = [
     name: "ReacherX",
     tagline: "Open-source Go-To-Market stack with built-in AI agent memory",
     description:
-      "People search, CRM, and multi-channel outreach with X/Twitter and LinkedIn built right in — powered by persistent AI agent memory and real-time Convex workflows.",
+      "People search, CRM, and outreach with native X and LinkedIn workflows, powered by persistent AI agent memory on Convex.",
     year: "2025 – Present",
     highlight: "Convex Open Source Program",
     metrics: ["50+ GitHub stars", "16+ forks", "Convex OSS"],
@@ -181,11 +181,11 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: "ai-graphs",
     name: "AI Graphs",
-    tagline: "Generative UI charting feature shipped at ImagineArt",
+    tagline: "Generative UI charting feature built for Chatly",
     description:
-      "Designed and shipped an interactive generative UI experience that turns prompts and live context into clean, manipulable visual graphs inside the product.",
+      "Designed and shipped an interactive generative UI feature for Chatly that turns prompts and live context into clean, editable visual graphs directly inside the product.",
     year: "2026",
-    metrics: ["Production Feature", "Generative UI"],
+    metrics: ["Chatly", "Generative UI"],
     tags: ["Product Design", "Generative UI", "React", "TypeScript"],
     links: [],
   },
@@ -204,7 +204,7 @@ export const EXPERIENCES: ExperienceCompany[] = [
         type: "Self-employed",
         location: "Karachi, Pakistan",
         highlights: [
-          "Building the open-source Go-To-Market stack — people search, CRM, outreach, and native X/Twitter & LinkedIn workflows with persistent AI agent memory.",
+          "Building an open-source Go-To-Market stack covering people search, CRM, outreach, and native X and LinkedIn workflows with persistent AI agent memory.",
           "Selected for the Convex Open Source Program; grew organically to 50+ GitHub stars and 16+ forks.",
         ],
         skills: ["Product Development", "Full-Stack", "Convex", "AI Agents"],
@@ -232,8 +232,8 @@ export const EXPERIENCES: ExperienceCompany[] = [
         type: "Full-time",
         location: "Islamabad, Hybrid",
         highlights: [
-          "Shipped AI Graphs, a generative UI feature, and contributed across core product releases.",
-          "Built Astra 2.0, an internal AI analytics platform letting any employee generate custom dashboards.",
+          "Shipped AI Graphs, a generative UI charting feature for Chatly, alongside core product releases.",
+          "Built Astra 2.0, an internal AI analytics platform letting employees generate custom dashboards.",
         ],
         skills: ["Product Engineering", "Generative UI", "New Product Release"],
       },
@@ -347,7 +347,6 @@ export const ACHIEVEMENTS: AchievementItem[] = [
     title: "BS Computer Science",
     issuer: "Dawood University of Engineering and Technology",
     period: "2021 – 2025",
-    detail:
-      "Bachelor of Science in Computer Science — Karachi, Pakistan.",
+    detail: "Bachelor of Science in Computer Science, Karachi, Pakistan.",
   },
 ]

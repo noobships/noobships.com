@@ -162,7 +162,6 @@ function UpwardCurveChart() {
 
   return (
     <div>
-      {/* Exponential J-curve directly on bg-background — zero grey card wrapper */}
       <div className="px-4 pt-5 pb-3 sm:px-6">
         <ShadcnECharts
           option={option}
@@ -172,7 +171,6 @@ function UpwardCurveChart() {
         />
       </div>
 
-      {/* Crisp hairline tab strip with sliding bottom indicator — zero grey fill */}
       <div
         role="tablist"
         aria-label="Career trajectory"
@@ -191,8 +189,8 @@ function UpwardCurveChart() {
               className={cn(
                 "relative py-2.5 text-center text-[13px] tabular-nums transition-colors",
                 isSelected
-                  ? "font-semibold text-foreground"
-                  : "font-medium text-muted-foreground hover:text-foreground"
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {milestone.period}
@@ -224,15 +222,15 @@ function UpwardCurveChart() {
                     : "pointer-events-none invisible opacity-0 select-none"
                 )}
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">
+                <div className="space-y-0.5">
+                  <h3 className="text-[16px] font-medium tracking-[-0.015em] text-foreground">
                     {milestone.title}
                   </h3>
-                  <span className="text-[13px] font-medium text-muted-foreground">
+                  <p className="text-[13px] text-muted-foreground">
                     {milestone.org}
-                  </span>
+                  </p>
                 </div>
-                <p className="text-[15px] leading-[1.7] text-foreground/85">
+                <p className="text-[14.5px] leading-[1.68] text-muted-foreground">
                   {milestone.summary}
                 </p>
               </div>
@@ -240,7 +238,7 @@ function UpwardCurveChart() {
           })}
         </div>
 
-        <div className="mt-4 flex items-center justify-between pt-3 text-[13.5px]">
+        <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[13px]">
           <Link
             href="/writing/always-better-than-the-last"
             className="link-underline inline-flex items-center gap-1.5 font-medium text-foreground"
@@ -253,9 +251,9 @@ function UpwardCurveChart() {
             href="https://github.com/devs-tool/shadcn-echarts"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
           >
-            <span>Built with shadcn-echarts</span>
+            <span>shadcn-echarts</span>
             <ArrowUpRight className="size-3" />
           </a>
         </div>

@@ -25,8 +25,8 @@ const fontMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: `${SITE_CONFIG.name} — ${SITE_CONFIG.role}`,
-    template: `%s — ${SITE_CONFIG.handle}`,
+    default: `${SITE_CONFIG.name} · ${SITE_CONFIG.role}`,
+    template: `%s · ${SITE_CONFIG.handle}`,
   },
   description: SITE_CONFIG.description,
   authors: [{ name: SITE_CONFIG.name, url: SITE_CONFIG.githubUrl }],
@@ -52,14 +52,14 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "/",
     siteName: SITE_CONFIG.handle,
-    title: `${SITE_CONFIG.name} — ${SITE_CONFIG.role}`,
+    title: `${SITE_CONFIG.name} · ${SITE_CONFIG.role}`,
     description: SITE_CONFIG.description,
   },
   twitter: {
     card: "summary_large_image",
     site: SITE_CONFIG.xHandle,
     creator: SITE_CONFIG.xHandle,
-    title: `${SITE_CONFIG.name} — ${SITE_CONFIG.role}`,
+    title: `${SITE_CONFIG.name} · ${SITE_CONFIG.role}`,
     description: SITE_CONFIG.description,
   },
   robots: {
@@ -131,7 +131,7 @@ export default function RootLayout({
         <JsonLd data={getGlobalJsonLd()} />
         <Providers>
           <SiteHeader />
-          <main className="flex-1">{children}</main>
+          <main className="flex flex-1 flex-col">{children}</main>
           <SiteFooter />
           <EveAgentDock />
         </Providers>

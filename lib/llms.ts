@@ -29,7 +29,7 @@ export function renderLlmsIndex(): string {
 
   return `# ${SITE_CONFIG.name} (${SITE_CONFIG.handle})
 
-> ${SITE_CONFIG.role} — ${SITE_CONFIG.tagline}
+> ${SITE_CONFIG.role}. ${SITE_CONFIG.tagline}
 > ${SITE_CONFIG.description}
 
 ## Quick Facts
@@ -57,7 +57,7 @@ ${postLinks}
 
 export function renderAboutMarkdown(): string {
   const curveLines = CURVE_MILESTONES.map(
-    (m) => `- **${m.period} — ${m.title}** (${m.org}): ${m.summary}`
+    (m) => `- **${m.period}: ${m.title}** (${m.org}): ${m.summary}`
   ).join("\n")
 
   const stackLines = STACK_GROUPS.map(
@@ -119,7 +119,7 @@ export function renderProjectsMarkdown(): string {
       .join("\n")
   }).join("\n\n")
 
-  return `# Projects — ${SITE_CONFIG.name}\n\n${sections}\n`
+  return `# Projects (${SITE_CONFIG.name})\n\n${sections}\n`
 }
 
 export function renderExperienceMarkdown(): string {
@@ -134,7 +134,7 @@ export function renderExperienceMarkdown(): string {
     return `## ${company.company} (${company.period} · ${company.location})\n\n${roles}`
   }).join("\n\n")
 
-  return `# Experience — ${SITE_CONFIG.name}\n\n${sections}\n`
+  return `# Experience (${SITE_CONFIG.name})\n\n${sections}\n`
 }
 
 export function renderWritingIndexMarkdown(): string {
@@ -143,7 +143,7 @@ export function renderWritingIndexMarkdown(): string {
       `## [${post.title}](${absoluteUrl(`/writing/${post.slug}.md`)})\n\n- Date: ${post.date}\n- Reading time: ${post.readingTime}\n- Summary: ${post.summary}`
   ).join("\n\n")
 
-  return `# Writing — ${SITE_CONFIG.name}\n\n${list}\n`
+  return `# Writing (${SITE_CONFIG.name})\n\n${list}\n`
 }
 
 export function renderPostMarkdown(slug: string): string | null {

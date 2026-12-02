@@ -16,27 +16,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
-function BrandMark() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
-      fill="none"
-      aria-hidden="true"
-      className="size-4.5 shrink-0"
-    >
-      <path
-        d="M2.5 14.5C7 14.2 11.5 11.5 14.5 3.5"
-        className="stroke-foreground"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-      />
-      <circle cx="14.5" cy="3.5" r="1.4" className="fill-foreground" />
-    </svg>
-  )
-}
-
 function SiteHeader() {
   const { resolvedTheme, setTheme } = useTheme()
   const { enabled: soundEnabled, toggleEnabled, play } = useAppSound()
@@ -51,33 +30,12 @@ function SiteHeader() {
       <div className="mx-auto flex h-full w-full max-w-[768px] items-center justify-between gap-4 border-x border-line px-5 sm:px-7">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-75"
+          className="text-[15px] font-medium tracking-[-0.02em] text-foreground transition-opacity hover:opacity-75"
         >
-          <BrandMark />
-          <span>{SITE_CONFIG.handle}</span>
+          {SITE_CONFIG.handle}
         </Link>
 
-        <div className="flex items-center gap-1 sm:gap-1.5">
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-4 pe-2 text-[13.5px] font-medium text-muted-foreground sm:flex"
-          >
-            {SITE_CONFIG.nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="transition-colors hover:text-foreground"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          <span
-            aria-hidden="true"
-            className="mx-1 hidden h-4 w-px bg-line sm:block"
-          />
-
+        <div className="flex items-center gap-1">
           <Tooltip>
             <TooltipTrigger
               render={
@@ -123,7 +81,7 @@ function SiteHeader() {
             </TooltipContent>
           </Tooltip>
 
-          <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-line" />
+          <span aria-hidden="true" className="mx-1 h-4 w-px bg-line" />
 
           <Tooltip>
             <TooltipTrigger
@@ -132,7 +90,7 @@ function SiteHeader() {
                   href={SITE_CONFIG.xUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="X (Twitter)"
+                  aria-label="X"
                   className="inline-flex size-7 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
                 />
               }
@@ -156,7 +114,7 @@ function SiteHeader() {
             >
               <GitHubIcon className="size-4" />
             </TooltipTrigger>
-            <TooltipContent>GitHub (@{SITE_CONFIG.handle})</TooltipContent>
+            <TooltipContent>GitHub</TooltipContent>
           </Tooltip>
         </div>
       </div>

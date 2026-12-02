@@ -61,7 +61,7 @@ export const BLOG_POSTS: BlogPost[] = [
           "In 2023, I got tired of good designs breaking during handoff, so I co-founded DNDEV and started owning both the pixels and the full-stack code.",
           "In 2024, I stepped up as Lead Software Design Engineer at GYB Commerce, leading a cross-functional team of designers and engineers across fintech, marketplaces, and mobile apps for clients in four countries with a 100% satisfaction rate.",
           "In 2025, I finished my CS degree and shifted from client work to building in public: launching ReacherX (selected for the Convex Open Source Program) and publishing shadcn-echarts, which now powers the curve on this page.",
-          "In 2026, I went deep into AI-native software, shipping generative UI features like AI Graphs, building Astra 2.0 for internal on-demand analytics, and earning Microsoft Certified: Azure AI Engineer Associate.",
+          "In 2026, I went deep into AI-native software, shipping AI Graphs for Chatly, building Astra 2.0 for internal on-demand analytics, and earning Microsoft Certified: Azure AI Engineer Associate.",
         ],
       },
       {

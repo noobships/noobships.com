@@ -106,7 +106,7 @@
 
 @utility dot-band {
   background-image: radial-gradient(
-    color-mix(in oklab, var(--foreground) 14%, transparent) 1px,
+    color-mix(in oklab, var(--foreground) 10%, transparent) 1px,
     transparent 1px
   );
   background-size: 12px 12px;

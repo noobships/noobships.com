@@ -1,65 +1,96 @@
 import Link from "next/link"
 
 import { SITE_CONFIG } from "@/config/site"
+import { SiteFooterWordmark } from "@/components/site-footer-wordmark"
 
 function SiteFooter() {
   return (
     <footer className="w-full border-t border-line">
-      <div className="mx-auto flex w-full max-w-[768px] flex-col gap-3 border-x border-line px-5 pt-7 pb-28 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-7">
-        <div className="flex items-center gap-2.5">
-          <p className="font-medium text-foreground">{SITE_CONFIG.name}</p>
-          <span aria-hidden="true" className="text-border">
-            ·
-          </span>
-          <span className="text-[13px] text-muted-foreground">
-            {SITE_CONFIG.handle}
-          </span>
+      <div className="mx-auto w-full max-w-[768px] border-x border-line">
+        <div className="grid grid-cols-1 divide-y divide-line border-b border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="space-y-1.5 px-5 py-5 sm:px-6">
+            <p className="text-[12.5px] text-muted-foreground">Built by</p>
+            <p className="text-[14px] font-medium text-foreground">
+              {SITE_CONFIG.name}
+            </p>
+            <p className="text-[13px] text-muted-foreground">
+              {SITE_CONFIG.location}
+            </p>
+          </div>
+
+          <div className="space-y-1.5 px-5 py-5 sm:px-6">
+            <p className="text-[12.5px] text-muted-foreground">Index</p>
+            <nav
+              aria-label="Site index"
+              className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13.5px] text-foreground"
+            >
+              <Link
+                href="/writing"
+                className="link-underline"
+              >
+                Writing
+              </Link>
+              <a href="/rss" className="link-underline">
+                RSS
+              </a>
+              <a
+                href="/llms.txt"
+                className="link-underline font-mono text-[13px]"
+              >
+                llms.txt
+              </a>
+              <a
+                href="https://github.com/noobships/noobships.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline"
+              >
+                Source
+              </a>
+            </nav>
+          </div>
+
+          <div className="space-y-1.5 px-5 py-5 sm:px-6">
+            <p className="text-[12.5px] text-muted-foreground">Elsewhere</p>
+            <nav
+              aria-label="Social links"
+              className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13.5px] text-foreground"
+            >
+              <a
+                href={SITE_CONFIG.xUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline"
+              >
+                X
+              </a>
+              <a
+                href={SITE_CONFIG.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline"
+              >
+                GitHub
+              </a>
+              <a
+                href={SITE_CONFIG.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline"
+              >
+                LinkedIn
+              </a>
+              <a
+                href={`mailto:${SITE_CONFIG.email}`}
+                className="link-underline"
+              >
+                Email
+              </a>
+            </nav>
+          </div>
         </div>
 
-        <nav
-          aria-label="Footer"
-          className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]"
-        >
-          <Link
-            href="/writing"
-            className="transition-colors hover:text-foreground"
-          >
-            Writing
-          </Link>
-          <a
-            href="/llms.txt"
-            className="font-mono text-xs transition-colors hover:text-foreground"
-          >
-            llms.txt
-          </a>
-          <a href="/rss" className="transition-colors hover:text-foreground">
-            RSS
-          </a>
-          <a
-            href={SITE_CONFIG.xUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-foreground"
-          >
-            X
-          </a>
-          <a
-            href={SITE_CONFIG.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-foreground"
-          >
-            GitHub
-          </a>
-          <a
-            href={SITE_CONFIG.linkedinUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-foreground"
-          >
-            LinkedIn
-          </a>
-        </nav>
+        <SiteFooterWordmark />
       </div>
     </footer>
   )
