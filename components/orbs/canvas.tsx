@@ -44,6 +44,7 @@ export interface ShaderOrbProps {
   className?: string;
   style?: CSSProperties;
   ariaLabel?: string;
+  onFirstFrame?: () => void;
 }
 
 /**
@@ -67,9 +68,14 @@ export const ShaderOrb = ({
   className,
   style,
   ariaLabel,
+  onFirstFrame,
 }: ShaderOrbProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [paintedKey, setPaintedKey] = useState<string | null>(null);
+  const onFirstFrameRef = useRef(onFirstFrame);
+  useEffect(() => {
+    onFirstFrameRef.current = onFirstFrame;
+  }, [onFirstFrame]);
   const drive = useRef<OrbDrive>({
     colors,
     params,
@@ -111,7 +117,10 @@ export const ShaderOrb = ({
       canvas,
       drive: () => drive.current,
       maxDpr,
-      onFirstFrame: () => setPaintedKey(variant.key),
+      onFirstFrame: () => {
+        setPaintedKey(variant.key);
+        onFirstFrameRef.current?.();
+      },
       pauseOffscreen,
       variant,
     });

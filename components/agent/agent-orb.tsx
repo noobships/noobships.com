@@ -2,10 +2,10 @@
 
 import * as React from "react"
 import { cn } from "cn"
+import { SkeletonBox } from "skullet/react"
 
 import type { OrbState } from "@/components/orbs/canvas"
 import { Orb29 } from "@/components/orbs/orb-29"
-import { DotmSquare3 } from "@/components/ui/dotm-square-3"
 
 interface AgentOrbProps {
   size?: number
@@ -17,7 +17,32 @@ interface AgentOrbProps {
 const subscribeNoop = () => () => {}
 const getWebGpuClientSnapshot = () =>
   typeof navigator !== "undefined" && "gpu" in navigator
-const getWebGpuServerSnapshot = () => false
+    ? "supported"
+    : "unsupported"
+const getWebGpuServerSnapshot = () => "pending" as const
+
+function StaticOrbFallback({ size }: { size: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      aria-hidden="true"
+      className="size-full"
+    >
+      <circle cx="12" cy="12" r="11" className="fill-foreground/90" />
+      <g className="fill-background/85">
+        <rect x="8" y="8" width="2" height="2" rx="0.4" />
+        <rect x="11" y="8" width="2" height="2" rx="0.4" />
+        <rect x="14" y="11" width="2" height="2" rx="0.4" />
+        <rect x="11" y="11" width="2" height="2" rx="0.4" />
+        <rect x="8" y="14" width="2" height="2" rx="0.4" />
+        <rect x="11" y="14" width="2" height="2" rx="0.4" />
+      </g>
+    </svg>
+  )
+}
 
 function AgentOrb({
   size = 24,
@@ -25,11 +50,12 @@ function AgentOrb({
   paused = false,
   className,
 }: AgentOrbProps) {
-  const webGpuSupported = React.useSyncExternalStore(
+  const gpuStatus = React.useSyncExternalStore(
     subscribeNoop,
     getWebGpuClientSnapshot,
     getWebGpuServerSnapshot
   )
+  const [ready, setReady] = React.useState(false)
 
   const params = React.useMemo(
     () => ({
@@ -37,6 +63,12 @@ function AgentOrb({
     }),
     [size]
   )
+
+  const handleFirstFrame = React.useCallback(() => {
+    setReady(true)
+  }, [])
+
+  const showSkeleton = gpuStatus === "pending" || (gpuStatus === "supported" && !ready)
 
   return (
     <span
@@ -47,21 +79,26 @@ function AgentOrb({
         className
       )}
     >
-      {/* Fallback glyph visible before first WebGPU frame or on browsers without WebGPU */}
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full border border-line bg-background text-foreground">
-        <DotmSquare3
-          size={Math.max(10, Math.round(size * 0.52))}
-          dotSize={size <= 24 ? 1.8 : 2.2}
-          animated={!paused && state !== "idle"}
+      {showSkeleton ? (
+        <SkeletonBox
+          width="100%"
+          height="100%"
+          radius="9999px"
+          className="absolute inset-0 block"
         />
-      </span>
+      ) : null}
 
-      {webGpuSupported ? (
+      {gpuStatus === "unsupported" ? (
+        <StaticOrbFallback size={size} />
+      ) : null}
+
+      {gpuStatus === "supported" ? (
         <Orb29
           size={size}
           state={state}
           params={params}
           paused={paused}
+          onFirstFrame={handleFirstFrame}
           className="relative z-10"
         />
       ) : null}

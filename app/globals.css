@@ -6,7 +6,6 @@
 @import "shadcn/tailwind.css";
 @import "@kitlangton/rolling-number/styles.css";
 @import "skullet/styles.css";
-@import "../components/dotmatrix-loader.css";
 
 @custom-variant dark (&:is(.dark *));
 

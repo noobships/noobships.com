@@ -41,7 +41,7 @@
       "name": "eve-agent-dock",
       "type": "registry:component",
       "title": "Eve Agent Dock",
-      "description": "Centered floating bottom composer that expands into a responsive UI SDK Drawer wired to Vercel Eve, Lunato, and DotMatrix.",
+      "description": "Centered floating bottom composer that expands into a responsive UI SDK Drawer wired to Vercel Eve, shadcn AI Elements, Streamdown, and Orb29.",
       "author": "Muhammad Salman Farooq <creativecoder.crco@gmail.com>",
       "categories": ["ai", "agents"],
       "dependencies": [
