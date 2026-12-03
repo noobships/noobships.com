@@ -4,8 +4,16 @@ type WebkitWindow = Window & {
 
 let audioContext: AudioContext | null = null
 let audioUnlocked = false
+let lastDetentTime = -1
+const detentBufferCache = new WeakMap<AudioContext, AudioBuffer>()
 const bufferCache = new Map<string, AudioBuffer>()
 const pendingDecodes = new Map<string, Promise<AudioBuffer | null>>()
+
+const MIN_DETENT_SPACING_S = 0.075
+
+export function isAudioContextRunning(): boolean {
+  return audioContext !== null && audioContext.state === "running"
+}
 
 export function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null
@@ -274,4 +282,93 @@ export async function playSound(
   options: PlaySoundOptions = {}
 ): Promise<SoundPlayback> {
   return playSoundSync(dataUri, options)
+}
+
+function getDetentNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  const cached = detentBufferCache.get(ctx)
+  if (cached) return cached
+
+  const { sampleRate } = ctx
+  const length = Math.max(1, Math.round(sampleRate * 0.003))
+  const buffer = ctx.createBuffer(1, length, sampleRate)
+  const data = buffer.getChannelData(0)
+  const decay = sampleRate * 0.00065
+
+  // Seeded PRNG so every rotary detent click has a consistent machined texture.
+  let seed = 13
+  for (let i = 0; i < length; i += 1) {
+    seed = (seed * 16807) % 2147483647
+    const noise = (seed / 2147483647) * 2 - 1
+    data[i] = noise * 0.78 * Math.exp(-i / decay)
+  }
+
+  detentBufferCache.set(ctx, buffer)
+  return buffer
+}
+
+export interface PlayDetentOptions {
+  volume?: number
+  pitch?: number
+  /** When true (default), silently skips if AudioContext isn't already running. */
+  requireRunning?: boolean
+}
+
+export function playDetentSound(options: PlayDetentOptions = {}): void {
+  const { volume = 0.22, pitch = 1, requireRunning = true } = options
+
+  const ctx = requireRunning ? audioContext : getAudioContext()
+  if (!ctx) return
+
+  if (requireRunning) {
+    if (ctx.state !== "running") return
+  } else {
+    unlockAudioContext()
+  }
+
+  const now = ctx.currentTime
+  if (lastDetentTime >= 0 && now - lastDetentTime < MIN_DETENT_SPACING_S) {
+    return
+  }
+  lastDetentTime = now
+
+  try {
+    const safePitch = Math.min(1.25, Math.max(0.8, pitch))
+    const safeVol = Math.min(0.4, Math.max(0.02, volume))
+
+    // Layer 1: ultra-short band-passed mechanical snap (rotary notch transient)
+    const noiseSource = ctx.createBufferSource()
+    noiseSource.buffer = getDetentNoiseBuffer(ctx)
+    noiseSource.playbackRate.value = safePitch
+
+    const filter = ctx.createBiquadFilter()
+    filter.type = "bandpass"
+    filter.frequency.setValueAtTime(2400 * safePitch, now)
+    filter.Q.setValueAtTime(1.6, now)
+
+    const noiseGain = ctx.createGain()
+    noiseGain.gain.setValueAtTime(safeVol * 0.85, now)
+
+    noiseSource.connect(filter)
+    filter.connect(noiseGain)
+    noiseGain.connect(ctx.destination)
+    noiseSource.start(now)
+
+    // Layer 2: subtle 12ms damped body impulse (tactile detent seating)
+    const osc = ctx.createOscillator()
+    const oscGain = ctx.createGain()
+    osc.type = "triangle"
+    osc.frequency.setValueAtTime(1120 * safePitch, now)
+    osc.frequency.exponentialRampToValueAtTime(420 * safePitch, now + 0.011)
+
+    oscGain.gain.setValueAtTime(0.0001, now)
+    oscGain.gain.linearRampToValueAtTime(safeVol * 0.42, now + 0.0015)
+    oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.013)
+
+    osc.connect(oscGain)
+    oscGain.connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + 0.016)
+  } catch {
+    // Ignore audio errors in restricted environments.
+  }
 }

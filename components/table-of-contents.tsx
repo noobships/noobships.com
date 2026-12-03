@@ -4,6 +4,8 @@ import * as React from "react"
 import { cn } from "cn"
 import { motion } from "motion/react"
 
+import { useAppSound } from "@/components/sound-provider"
+
 export interface TocItem {
   id: string
   label: string
@@ -14,6 +16,12 @@ interface TableOfContentsProps {
   size?: "home" | "article"
   className?: string
 }
+
+type SyncSource = "init" | "scroll" | "resize"
+
+const DETENT_COOLDOWN_MS = 75
+const MOUNT_SETTLE_MS = 260
+const SCROLL_END_SETTLE_MS = 180
 
 function getTargetScrollTop(target: HTMLElement): number {
   const scrollMarginTop = Number.parseFloat(
@@ -29,7 +37,13 @@ function getTargetScrollTop(target: HTMLElement): number {
 }
 
 function useTocScrollSpy(items: readonly TocItem[]) {
-  const [activeId, setActiveId] = React.useState(items[0]?.id ?? "")
+  const { play } = useAppSound()
+  const initialId = items[0]?.id ?? ""
+  const [activeId, setActiveId] = React.useState(initialId)
+  const activeIdRef = React.useRef(initialId)
+  const hasInitializedRef = React.useRef(false)
+  const suppressDetentUntilRef = React.useRef(0)
+  const lastDetentAtRef = React.useRef(0)
   const lockRef = React.useRef<{
     id: string
     targetY: number
@@ -46,11 +60,23 @@ function useTocScrollSpy(items: readonly TocItem[]) {
     lockRef.current = null
   }, [])
 
-  const syncActiveId = React.useEffectEvent((nextId: string) => {
-    if (nextId !== activeId) {
+  const syncActiveId = React.useEffectEvent(
+    (nextId: string, source: SyncSource) => {
+      if (nextId === activeIdRef.current) return
+
+      activeIdRef.current = nextId
       setActiveId(nextId)
+
+      if (source !== "scroll" || !hasInitializedRef.current) return
+
+      const now = performance.now()
+      if (now < suppressDetentUntilRef.current) return
+      if (now - lastDetentAtRef.current < DETENT_COOLDOWN_MS) return
+
+      lastDetentAtRef.current = now
+      play("detent")
     }
-  })
+  )
 
   React.useEffect(() => {
     const elements = items
@@ -59,7 +85,10 @@ function useTocScrollSpy(items: readonly TocItem[]) {
 
     if (elements.length === 0) return
 
-    const computeActive = () => {
+    hasInitializedRef.current = false
+    suppressDetentUntilRef.current = performance.now() + MOUNT_SETTLE_MS
+
+    const computeActive = (source: SyncSource) => {
       if (lockRef.current) return
 
       const scrollTop = window.scrollY
@@ -80,44 +109,52 @@ function useTocScrollSpy(items: readonly TocItem[]) {
         current = elements[elements.length - 1].id
       }
 
-      syncActiveId(current)
+      syncActiveId(current, source)
     }
 
-    const onScroll = () => {
+    const scheduleCompute = (source: SyncSource) => {
       if (lockRef.current) return
       if (rafRef.current !== null) return
       rafRef.current = window.requestAnimationFrame(() => {
         rafRef.current = null
-        computeActive()
+        computeActive(source)
       })
     }
+
+    const onScroll = () => scheduleCompute("scroll")
+    const onResize = () => scheduleCompute("resize")
 
     const onScrollEnd = () => {
       if (!lockRef.current) return
       clearLock()
+      suppressDetentUntilRef.current = performance.now() + SCROLL_END_SETTLE_MS
     }
 
     const onUserInterrupt = () => {
       if (!lockRef.current) return
       clearLock()
-      computeActive()
+      suppressDetentUntilRef.current = 0
+      computeActive("scroll")
     }
 
-    computeActive()
+    computeActive("init")
+    hasInitializedRef.current = true
+
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("scrollend", onScrollEnd, { passive: true })
-    window.addEventListener("resize", onScroll, { passive: true })
+    window.addEventListener("resize", onResize, { passive: true })
     window.addEventListener("wheel", onUserInterrupt, { passive: true })
     window.addEventListener("touchstart", onUserInterrupt, { passive: true })
 
     return () => {
+      hasInitializedRef.current = false
       clearLock()
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current)
       }
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("scrollend", onScrollEnd)
-      window.removeEventListener("resize", onScroll)
+      window.removeEventListener("resize", onResize)
       window.removeEventListener("wheel", onUserInterrupt)
       window.removeEventListener("touchstart", onUserInterrupt)
     }
@@ -130,18 +167,25 @@ function useTocScrollSpy(items: readonly TocItem[]) {
 
       event.preventDefault()
       clearLock()
+      play("click")
 
       const targetY = getTargetScrollTop(target)
       const distance = Math.abs(window.scrollY - targetY)
 
+      activeIdRef.current = itemId
       setActiveId(itemId)
       window.history.replaceState(null, "", `#${itemId}`)
 
       if (distance < 2) return
 
-      const fallbackMs = Math.min(1100, Math.max(450, Math.round(distance * 0.45)))
+      const fallbackMs = Math.min(
+        1400,
+        Math.max(500, Math.round(distance * 0.55))
+      )
       const timeoutId = window.setTimeout(() => {
         lockRef.current = null
+        suppressDetentUntilRef.current =
+          performance.now() + SCROLL_END_SETTLE_MS
       }, fallbackMs)
 
       lockRef.current = {
@@ -155,7 +199,7 @@ function useTocScrollSpy(items: readonly TocItem[]) {
         behavior: "smooth",
       })
     },
-    [clearLock]
+    [clearLock, play]
   )
 
   return { activeId, scrollToItem }
@@ -193,6 +237,7 @@ function TableOfContents({
 
               <a
                 href={`#${item.id}`}
+                data-sound="custom"
                 aria-current={isActive ? "location" : undefined}
                 onClick={(event) => scrollToItem(event, item.id)}
                 className={cn(

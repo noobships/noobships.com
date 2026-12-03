@@ -8,6 +8,8 @@ import { impactSoftMedium001Sound } from "@/lib/impact-soft-medium-001"
 import { notificationPopSound } from "@/lib/notification-pop"
 import {
   type FallbackSynthKind,
+  isAudioContextRunning,
+  playDetentSound,
   playSoundSync,
   preloadSounds,
   unlockAudioContext,
@@ -16,14 +18,17 @@ import {
 export type AppSoundName =
   | "click"
   | "tick"
+  | "detent"
   | "key"
   | "toggle"
   | "open"
   | "send"
   | "receive"
 
+type SampleSoundName = Exclude<AppSoundName, "detent">
+
 const SOUND_PRESETS: Record<
-  AppSoundName,
+  SampleSoundName,
   {
     dataUri: string
     volume: number
@@ -34,7 +39,7 @@ const SOUND_PRESETS: Record<
 > = {
   click: {
     dataUri: clickSoftSound.dataUri,
-    volume: 0.24,
+    volume: 0.38,
     rate: 1.0,
     fallback: "click",
   },
@@ -130,38 +135,34 @@ function SoundProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     preloadSounds(UNIQUE_SOUND_URIS)
 
-    const onFirstGesture = () => {
+    const cleanupGestures = () => {
+      window.removeEventListener("pointerdown", onGesture, { capture: true })
+      window.removeEventListener("touchstart", onGesture, { capture: true })
+      window.removeEventListener("keydown", onGesture, { capture: true })
+    }
+
+    const onGesture = () => {
       unlockAudioContext()
       preloadSounds(UNIQUE_SOUND_URIS)
+      if (isAudioContextRunning()) {
+        cleanupGestures()
+      }
     }
 
-    window.addEventListener("pointerdown", onFirstGesture, {
+    window.addEventListener("pointerdown", onGesture, {
       capture: true,
       passive: true,
-      once: true,
     })
-    window.addEventListener("touchstart", onFirstGesture, {
+    window.addEventListener("touchstart", onGesture, {
       capture: true,
       passive: true,
-      once: true,
     })
-    window.addEventListener("keydown", onFirstGesture, {
+    window.addEventListener("keydown", onGesture, {
       capture: true,
       passive: true,
-      once: true,
     })
 
-    return () => {
-      window.removeEventListener("pointerdown", onFirstGesture, {
-        capture: true,
-      })
-      window.removeEventListener("touchstart", onFirstGesture, {
-        capture: true,
-      })
-      window.removeEventListener("keydown", onFirstGesture, {
-        capture: true,
-      })
-    }
+    return cleanupGestures
   }, [])
 
   const setEnabled = React.useCallback((next: boolean) => {
@@ -176,6 +177,15 @@ function SoundProvider({ children }: { children: React.ReactNode }) {
   const play = React.useCallback(
     (name: AppSoundName, options?: { force?: boolean }) => {
       if (!enabled && !options?.force) {
+        return
+      }
+
+      if (name === "detent") {
+        playDetentSound({
+          volume: 0.22,
+          pitch: 1 + (Math.random() * 2 - 1) * 0.04,
+          requireRunning: true,
+        })
         return
       }
 

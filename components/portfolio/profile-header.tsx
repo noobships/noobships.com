@@ -1,29 +1,117 @@
 "use client"
 
 import * as React from "react"
-import { RollingNumber } from "@kitlangton/rolling-number/react"
 import { cn } from "cn"
 import { Briefcase, Check, Copy, Mail, MapPin } from "lucide-react"
 import { SkeletonBox } from "skullet/react"
-import { TextMorph } from "torph/react"
+import { TextMorph, useTextMorph } from "torph/react"
 
 import { SITE_CONFIG } from "@/config/site"
 import { BIO_PARAGRAPHS, TAGLINES } from "@/data/profile"
 import { VerifiedBadgeIcon } from "@/components/brand-icons"
+import { InlineScript } from "@/components/inline-script"
 import { SectionBlock } from "@/components/rail-shell"
 import { useAppSound } from "@/components/sound-provider"
 import { Button } from "@/components/ui/button"
 
-function LiveClockIcon({
-  hours,
-  minutes,
-}: {
-  hours: number
-  minutes: number
-}) {
-  const hourAngle = ((hours % 12) + minutes / 60) * 30
-  const minuteAngle = minutes * 6
+type KarachiClockIds = {
+  hour: string
+  minute: string
+  period: string
+  hands: string
+}
 
+type KarachiClockState = {
+  hour: string
+  minute: string
+  period: string
+}
+
+const EMPTY_HTML = { __html: "" }
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect
+
+// Self-contained functions serialized into the pre-hydration inline script.
+// Must use only globals and arguments (no module-scope references).
+function clockHandsPath(hour: number, minute: number) {
+  const h = hour % 12
+  const round = (n: number) => Math.round(n * 1000) / 1000
+
+  const minuteAngle = (minute / 60) * 2 * Math.PI
+  const hourAngle = ((h + minute / 60) / 12) * 2 * Math.PI
+
+  const hx = round(12 + 4.25 * Math.sin(hourAngle))
+  const hy = round(12 - 4.25 * Math.cos(hourAngle))
+  const mx = round(12 + 6.25 * Math.sin(minuteAngle))
+  const my = round(12 - 6.25 * Math.cos(minuteAngle))
+
+  return `M12 12 L${hx} ${hy} M12 12 L${mx} ${my}`
+}
+
+function computeKarachiClock(timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).formatToParts(new Date())
+
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? ""
+
+  const hour = part("hour")
+  const minute = part("minute")
+  const period = part("dayPeriod")
+
+  return {
+    hour,
+    minute,
+    period,
+    hourNum: Number.parseInt(hour, 10) || 12,
+    minuteNum: Number.parseInt(minute, 10) || 0,
+  }
+}
+
+function runKarachiClockScript(
+  timeZone: string,
+  ids: KarachiClockIds,
+  compute: typeof computeKarachiClock,
+  handsPath: typeof clockHandsPath
+) {
+  try {
+    const { hour, minute, period, hourNum, minuteNum } = compute(timeZone)
+    const setText = (id: string, text: string) => {
+      const el = document.getElementById(id)
+      if (el) el.textContent = text
+    }
+
+    setText(ids.hour, hour)
+    setText(ids.minute, minute)
+    setText(ids.period, period)
+
+    const handsEl = document.getElementById(ids.hands)
+    if (handsEl) {
+      handsEl.setAttribute("d", handsPath(hourNum, minuteNum))
+    }
+  } catch {
+    // Ignore pre-hydration DOM errors in restricted contexts.
+  }
+}
+
+function getKarachiClockScript(timeZone: string, ids: KarachiClockIds) {
+  return `(${runKarachiClockScript.toString()})(${JSON.stringify(timeZone)},${JSON.stringify(ids)},${computeKarachiClock.toString()},${clockHandsPath.toString()})`
+}
+
+const DEFAULT_HANDS_PATH = clockHandsPath(12, 0)
+
+function LiveClockIcon({
+  handsId,
+  handsPath,
+}: {
+  handsId: string
+  handsPath: string
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -36,79 +124,139 @@ function LiveClockIcon({
       className="size-4 shrink-0 text-muted-foreground"
     >
       <circle cx="12" cy="12" r="10" />
-      {/* Hour hand */}
-      <line
-        x1="12"
-        y1="12"
-        x2="12"
-        y2="7.75"
-        style={{
-          transform: `rotate(${hourAngle}deg)`,
-          transformOrigin: "12px 12px",
-          transition: "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
-      />
-      {/* Minute hand */}
-      <line
-        x1="12"
-        y1="12"
-        x2="12"
-        y2="5.75"
-        style={{
-          transform: `rotate(${minuteAngle}deg)`,
-          transformOrigin: "12px 12px",
-          transition: "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
-      />
+      <path id={handsId} d={handsPath} suppressHydrationWarning />
     </svg>
   )
 }
 
-function LiveKarachiTime() {
-  const [now, setNow] = React.useState<{
-    hours: number
-    minutes: number
-    period: string
-  } | null>(null)
+function MorphText({
+  id,
+  value,
+  className,
+}: {
+  id: string
+  value: string
+  className?: string
+}) {
+  const { ref, update } = useTextMorph({ duration: 600 })
+
+  // First non-empty value adopts the text painted by the inline script unanimated;
+  // subsequent minute rollovers smoothly morph only the changing digits.
+  React.useEffect(() => {
+    update(value)
+  }, [value, update])
+
+  return (
+    <span
+      ref={ref}
+      id={id}
+      className={className}
+      dangerouslySetInnerHTML={EMPTY_HTML}
+      suppressHydrationWarning
+    />
+  )
+}
+
+const LiveKarachiTime = React.memo(function LiveKarachiTime() {
+  const uid = React.useId()
+  const ids = React.useMemo<KarachiClockIds>(
+    () => ({
+      hour: `pkt-hour-${uid}`,
+      minute: `pkt-minute-${uid}`,
+      period: `pkt-period-${uid}`,
+      hands: `pkt-hands-${uid}`,
+    }),
+    [uid]
+  )
+
+  const [clock, setClock] = React.useState<KarachiClockState>({
+    hour: "",
+    minute: "",
+    period: "",
+  })
+  const [handsPath, setHandsPath] = React.useState(DEFAULT_HANDS_PATH)
+
+  // On client-side navigations (where InlineScript won't execute), paint the
+  // exact time into the DOM before first paint so there is zero blank flash.
+  useIsomorphicLayoutEffect(() => {
+    const hourEl = document.getElementById(ids.hour)
+    if (hourEl && !hourEl.textContent) {
+      runKarachiClockScript(
+        SITE_CONFIG.timezone,
+        ids,
+        computeKarachiClock,
+        clockHandsPath
+      )
+    }
+  }, [ids])
 
   React.useEffect(() => {
-    const update = () => {
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: SITE_CONFIG.timezone,
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      }).formatToParts(new Date())
+    let timeoutId: number | undefined
 
-      const hours = Number(parts.find((p) => p.type === "hour")?.value ?? 0)
-      const minutes = Number(parts.find((p) => p.type === "minute")?.value ?? 0)
-      const period = parts.find((p) => p.type === "dayPeriod")?.value ?? "PM"
-      setNow({ hours, minutes, period })
+    const update = () => {
+      const next = computeKarachiClock(SITE_CONFIG.timezone)
+      setClock((prev) =>
+        prev.hour === next.hour &&
+        prev.minute === next.minute &&
+        prev.period === next.period
+          ? prev
+          : { hour: next.hour, minute: next.minute, period: next.period }
+      )
+      setHandsPath(clockHandsPath(next.hourNum, next.minuteNum))
+
+      // Align next tick to the wall-clock minute boundary (+50ms buffer so it
+      // never fires a millisecond early before the minute actually turns over).
+      const delay = 60_000 - (Date.now() % 60_000) + 50
+      timeoutId = window.setTimeout(update, delay)
+    }
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+        update()
+      }
     }
 
     update()
-    const timer = window.setInterval(update, 10_000)
-    return () => window.clearInterval(timer)
+    document.addEventListener("visibilitychange", onVisibilityChange)
+
+    return () => {
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+      document.removeEventListener("visibilitychange", onVisibilityChange)
+    }
   }, [])
 
-  const hours = now ? now.hours : 0
-  const minutes = now ? now.minutes : 0
+  const inlineScript = React.useMemo(
+    () => getKarachiClockScript(SITE_CONFIG.timezone, ids),
+    [ids]
+  )
 
   return (
     <div className="flex items-center gap-3">
-      <LiveClockIcon hours={hours} minutes={minutes} />
-      <span className="inline-flex items-baseline gap-0.5 font-mono text-[13px] text-foreground tabular-nums">
-        <RollingNumber value={hours} format={{ minimumIntegerDigits: 2 }} />
+      <LiveClockIcon handsId={ids.hands} handsPath={handsPath} />
+      <span className="inline-flex items-baseline font-mono text-[13px] text-foreground tabular-nums">
+        <MorphText
+          id={ids.hour}
+          value={clock.hour}
+          className="inline-block min-w-[2ch]"
+        />
         <span className="text-muted-foreground">:</span>
-        <RollingNumber value={minutes} format={{ minimumIntegerDigits: 2 }} />
-        <span className="ms-1.5 inline-block w-[2ch] text-muted-foreground">
-          {now ? now.period : "--"}
-        </span>
+        <MorphText
+          id={ids.minute}
+          value={clock.minute}
+          className="inline-block min-w-[2ch]"
+        />
+        <MorphText
+          id={ids.period}
+          value={clock.period}
+          className="ms-1.5 inline-block min-w-[2ch] text-muted-foreground"
+        />
         <span className="ms-1 text-muted-foreground">PKT</span>
       </span>
+      <InlineScript html={inlineScript} />
     </div>
   )
-}
+})
 
 function ProfileAvatar() {
   const imgRef = React.useRef<HTMLImageElement | null>(null)
@@ -181,6 +329,10 @@ function ProfileHeader() {
     }
   }
 
+  const nameWords = SITE_CONFIG.name.trim().split(" ")
+  const trailingWord = nameWords.pop() ?? SITE_CONFIG.name
+  const leadingWords = nameWords.join(" ")
+
   return (
     <SectionBlock>
       {/* Clean identity lockup directly below cover */}
@@ -188,12 +340,16 @@ function ProfileHeader() {
         <ProfileAvatar />
 
         <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex items-center gap-2">
-            <h1 className="text-[26px] font-medium tracking-[-0.03em] leading-[1.12] text-foreground sm:text-[31px]">
-              {SITE_CONFIG.name}
-            </h1>
-            <VerifiedBadgeIcon className="size-4.5 shrink-0 text-foreground" />
-          </div>
+          <h1 className="text-[26px] font-medium tracking-[-0.03em] leading-[1.12] text-foreground sm:text-[31px]">
+            {leadingWords ? `${leadingWords} ` : null}
+            <span className="whitespace-nowrap">
+              {trailingWord}
+              <VerifiedBadgeIcon
+                aria-hidden="true"
+                className="ms-[0.22em] inline-block size-[0.6em] shrink-0 align-[-0.04em] text-foreground select-none"
+              />
+            </span>
+          </h1>
 
           <button
             type="button"
