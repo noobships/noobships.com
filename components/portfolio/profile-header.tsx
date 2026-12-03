@@ -3,7 +3,7 @@
 import * as React from "react"
 import { RollingNumber } from "@kitlangton/rolling-number/react"
 import { cn } from "cn"
-import { Briefcase, Check, Clock, Copy, Mail, MapPin } from "lucide-react"
+import { Briefcase, Check, Copy, Mail, MapPin } from "lucide-react"
 import { SkeletonBox } from "skullet/react"
 import { TextMorph } from "torph/react"
 
@@ -13,6 +13,56 @@ import { VerifiedBadgeIcon } from "@/components/brand-icons"
 import { SectionBlock } from "@/components/rail-shell"
 import { useAppSound } from "@/components/sound-provider"
 import { Button } from "@/components/ui/button"
+
+function LiveClockIcon({
+  hours,
+  minutes,
+}: {
+  hours: number
+  minutes: number
+}) {
+  const hourAngle = ((hours % 12) + minutes / 60) * 30
+  const minuteAngle = minutes * 6
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.65}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-4 shrink-0 text-muted-foreground"
+    >
+      <circle cx="12" cy="12" r="10" />
+      {/* Hour hand */}
+      <line
+        x1="12"
+        y1="12"
+        x2="12"
+        y2="7.75"
+        style={{
+          transform: `rotate(${hourAngle}deg)`,
+          transformOrigin: "12px 12px",
+          transition: "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      />
+      {/* Minute hand */}
+      <line
+        x1="12"
+        y1="12"
+        x2="12"
+        y2="5.75"
+        style={{
+          transform: `rotate(${minuteAngle}deg)`,
+          transformOrigin: "12px 12px",
+          transition: "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      />
+    </svg>
+  )
+}
 
 function LiveKarachiTime() {
   const [now, setNow] = React.useState<{
@@ -37,26 +87,26 @@ function LiveKarachiTime() {
     }
 
     update()
-    const timer = window.setInterval(update, 15_000)
+    const timer = window.setInterval(update, 10_000)
     return () => window.clearInterval(timer)
   }, [])
 
+  const hours = now ? now.hours : 0
+  const minutes = now ? now.minutes : 0
+
   return (
-    <span className="inline-flex items-baseline gap-0.5 font-mono text-[13px] text-foreground tabular-nums">
-      <RollingNumber
-        value={now ? now.hours : 0}
-        format={{ minimumIntegerDigits: 2 }}
-      />
-      <span className="text-muted-foreground">:</span>
-      <RollingNumber
-        value={now ? now.minutes : 0}
-        format={{ minimumIntegerDigits: 2 }}
-      />
-      <span className="ms-1.5 inline-block w-[2ch] text-muted-foreground">
-        {now ? now.period : "--"}
+    <div className="flex items-center gap-3">
+      <LiveClockIcon hours={hours} minutes={minutes} />
+      <span className="inline-flex items-baseline gap-0.5 font-mono text-[13px] text-foreground tabular-nums">
+        <RollingNumber value={hours} format={{ minimumIntegerDigits: 2 }} />
+        <span className="text-muted-foreground">:</span>
+        <RollingNumber value={minutes} format={{ minimumIntegerDigits: 2 }} />
+        <span className="ms-1.5 inline-block w-[2ch] text-muted-foreground">
+          {now ? now.period : "--"}
+        </span>
+        <span className="ms-1 text-muted-foreground">PKT</span>
       </span>
-      <span className="ms-1 text-muted-foreground">PKT</span>
-    </span>
+    </div>
   )
 }
 
@@ -212,13 +262,7 @@ function ProfileHeader() {
           </Button>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Clock
-            className="size-4 shrink-0 text-muted-foreground"
-            strokeWidth={1.65}
-          />
-          <LiveKarachiTime />
-        </div>
+        <LiveKarachiTime />
       </div>
 
       {/* Bio */}
