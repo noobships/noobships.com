@@ -5,6 +5,7 @@ import {
   ImagineArtIcon,
   ReacherXIcon,
 } from "@/components/brand-icons"
+import { ExperienceTimelineLine } from "@/components/portfolio/experience-timeline-line"
 import {
   SectionBlock,
   SectionHeader,
@@ -60,12 +61,7 @@ function ExperienceSection() {
                     key={`${company.company}-${role.title}`}
                     className="relative flex items-start gap-3.5"
                   >
-                    {hasNext ? (
-                      <span
-                        aria-hidden="true"
-                        className="absolute top-3 -bottom-8 start-[15.5px] w-px bg-line"
-                      />
-                    ) : null}
+                    {hasNext ? <ExperienceTimelineLine /> : null}
 
                     {/* Clean minimal timeline point aligned directly under the 32px company mark */}
                     <div

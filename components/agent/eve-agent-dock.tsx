@@ -343,11 +343,14 @@ function ReasoningTraceRow({
 }
 
 /**
- * Context-aware dock visibility:
+ * Predictive & scroll-aware dock visibility:
  * - Visible near the top of the page for effortless arrival orientation.
- * - Tucks away while scrolling down (reading mode) so prose is 100% unobstructed.
- * - Stays hidden in the footer zone so it never overlaps the noobships wordmark.
- * - Reappears on deliberate upward scroll (48px threshold) when re-orienting.
+ * - Tucks away while actively scrolling down so prose stays unobstructed.
+ * - Glides back automatically ~650ms after scrolling settles (above the footer zone),
+ *   so visitors never have to scroll upward just to summon the Agent.
+ * - Tracks mouse pointer velocity and projects trajectory 160ms ahead: moving your
+ *   cursor toward the bottom-center summons the dock before the pointer even lands.
+ * - Stays clear of the footer wordmark unless intentionally summoned via pointer/⌘K.
  * - Locked visible whenever focused, holding a draft, or running a turn.
  */
 function useDockVisibility(pinnedVisible: boolean, pathname: string) {
@@ -360,6 +363,15 @@ function useDockVisibility(pinnedVisible: boolean, pathname: string) {
     let lastY = window.scrollY
     let upwardTravel = 0
     let rafId: number | null = null
+    let settleTimer: number | null = null
+    let lastPointer: { x: number; y: number; t: number } | null = null
+
+    const clearSettleTimer = () => {
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer)
+        settleTimer = null
+      }
+    }
 
     const setVisibleForPath = (nextVisible: boolean) => {
       setScrollState((prev) =>
@@ -369,23 +381,27 @@ function useDockVisibility(pinnedVisible: boolean, pathname: string) {
       )
     }
 
-    const evaluate = () => {
+    const isInFooterZone = (y: number) => {
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight
+      const distanceFromBottom = scrollable - y
+      return scrollable > 220 && distanceFromBottom < 140
+    }
+
+    const evaluateScroll = () => {
       const y = window.scrollY
       const delta = y - lastY
       lastY = y
 
-      const scrollable =
-        document.documentElement.scrollHeight - window.innerHeight
-      const distanceFromBottom = scrollable - y
-      const inFooterZone = scrollable > 220 && distanceFromBottom < 140
+      clearSettleTimer()
 
-      if (inFooterZone) {
+      if (isInFooterZone(y)) {
         upwardTravel = 0
         setVisibleForPath(false)
         return
       }
 
-      if (y < 120) {
+      if (y < 100) {
         upwardTravel = 0
         setVisibleForPath(true)
         return
@@ -394,9 +410,15 @@ function useDockVisibility(pinnedVisible: boolean, pathname: string) {
       if (delta > 6) {
         upwardTravel = 0
         setVisibleForPath(false)
+        settleTimer = window.setTimeout(() => {
+          settleTimer = null
+          if (!isInFooterZone(window.scrollY)) {
+            setVisibleForPath(true)
+          }
+        }, 650)
       } else if (delta < 0) {
         upwardTravel += Math.abs(delta)
-        if (upwardTravel >= 48) {
+        if (upwardTravel >= 32) {
           setVisibleForPath(true)
         }
       }
@@ -406,16 +428,56 @@ function useDockVisibility(pinnedVisible: boolean, pathname: string) {
       if (rafId !== null) return
       rafId = window.requestAnimationFrame(() => {
         rafId = null
-        evaluate()
+        evaluateScroll()
       })
+    }
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return
+
+      const now = performance.now()
+      const x = event.clientX
+      const y = event.clientY
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+
+      const inDirectDockBand =
+        y >= vh - 88 && Math.abs(x - vw / 2) <= 240
+
+      let headingTowardDock = false
+      if (lastPointer) {
+        const dt = now - lastPointer.t
+        if (dt >= 8 && dt <= 160) {
+          const vx = (x - lastPointer.x) / dt
+          const vy = (y - lastPointer.y) / dt
+          if (vy > 0.22) {
+            const lookaheadMs = 160
+            const predictedX = x + vx * lookaheadMs
+            const predictedY = y + vy * lookaheadMs
+            headingTowardDock =
+              predictedY >= vh - 128 &&
+              Math.abs(predictedX - vw / 2) <= 280
+          }
+        }
+      }
+
+      lastPointer = { x, y, t: now }
+
+      if (inDirectDockBand || headingTowardDock) {
+        clearSettleTimer()
+        setVisibleForPath(true)
+      }
     }
 
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll, { passive: true })
+    window.addEventListener("pointermove", onPointerMove, { passive: true })
     return () => {
+      clearSettleTimer()
       if (rafId !== null) window.cancelAnimationFrame(rafId)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
+      window.removeEventListener("pointermove", onPointerMove)
     }
   }, [pathname])
 
