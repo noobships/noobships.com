@@ -11,7 +11,6 @@ import { ArticleBlocks, slugifyHeading } from "@/components/article-blocks"
 import { AskEveButton } from "@/components/ask-eve-button"
 import { MarkdownIcon, getStackItemIcon } from "@/components/brand-icons"
 import { JsonLd } from "@/components/json-ld"
-import { PageTransition } from "@/components/page-transition"
 import { ProjectMark } from "@/components/portfolio/project-mark"
 import { StructuredFrame } from "@/components/rail-shell"
 import { TableOfContents, type TocItem } from "@/components/table-of-contents"
@@ -82,10 +81,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   return (
     <>
       <JsonLd data={projectJsonLd} />
-      <PageTransition>
-        <StructuredFrame
-          sidebar={
-            <div className="sticky top-[calc(var(--header-height)+2rem)] w-40 space-y-6 self-start xl:w-44">
+      <StructuredFrame
+        transitionKey={`project-${project.id}`}
+        sidebar={
+          <div className="sticky top-[calc(var(--header-height)+2rem)] w-40 space-y-6 self-start xl:w-44">
               <Link
                 href="/#projects"
                 transitionTypes={["nav-back"]}
@@ -212,7 +211,6 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             ) : null}
           </div>
         </StructuredFrame>
-      </PageTransition>
     </>
   )
 }

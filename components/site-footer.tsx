@@ -5,10 +5,7 @@ import { SiteFooterWordmark } from "@/components/site-footer-wordmark"
 
 function SiteFooter() {
   return (
-    <footer
-      style={{ viewTransitionName: "site-footer" }}
-      className="w-full border-t border-line"
-    >
+    <footer className="w-full border-t border-line">
       <div className="mx-auto w-full max-w-[768px] border-x border-line">
         <div className="grid grid-cols-1 divide-y divide-line border-b border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="space-y-1.5 px-5 py-5 sm:px-6">
@@ -27,7 +24,11 @@ function SiteFooter() {
               aria-label="Site index"
               className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13.5px] text-foreground"
             >
-              <Link href="/writing" className="link-underline w-fit">
+              <Link
+                href="/writing"
+                transitionTypes={["nav-forward"]}
+                className="link-underline w-fit"
+              >
                 Writing
               </Link>
               <a href="/rss" className="link-underline w-fit">

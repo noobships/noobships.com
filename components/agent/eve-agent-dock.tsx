@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Activity, useEffectEvent } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import {
   Drawer,
@@ -492,12 +493,30 @@ function EveAgentDock() {
   const router = useRouter()
   const { play } = useAppSound()
   const [open, setOpen] = React.useState(false)
+  const [drawerSettledClosed, setDrawerSettledClosed] = React.useState(true)
   const [draft, setDraft] = React.useState("")
   const [dockFocused, setDockFocused] = React.useState(false)
   const drawerInputRef = React.useRef<HTMLInputElement | null>(null)
   const dockInputRef = React.useRef<HTMLInputElement | null>(null)
   const lastKeySoundRef = React.useRef(0)
   const handledNavCallsRef = React.useRef<Set<string>>(new Set())
+
+  const drawerActive = open || !drawerSettledClosed
+
+  React.useEffect(() => {
+    if (open) return
+    const timer = window.setTimeout(() => setDrawerSettledClosed(true), 240)
+    return () => window.clearTimeout(timer)
+  }, [open])
+
+  const openDrawer = React.useCallback(() => {
+    setDrawerSettledClosed(false)
+    setOpen(true)
+  }, [])
+
+  const closeDrawer = React.useCallback(() => {
+    setOpen(false)
+  }, [])
 
   const agent = useEveAgent({
     onFinish: () => {
@@ -532,20 +551,27 @@ function EveAgentDock() {
     [pathname, router]
   )
 
+  const handleShortcutToggle = useEffectEvent(() => {
+    setOpen((prev) => {
+      play(prev ? "click" : "open")
+      if (!prev) {
+        setDrawerSettledClosed(false)
+      }
+      return !prev
+    })
+  })
+
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
-        setOpen((prev) => {
-          play(prev ? "click" : "open")
-          return !prev
-        })
+        handleShortcutToggle()
       }
     }
 
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [play])
+  }, [])
 
   React.useEffect(() => {
     if (!open) return
@@ -559,6 +585,10 @@ function EveAgentDock() {
     return () => window.cancelAnimationFrame(frame)
   }, [open])
 
+  const onNavigateTool = useEffectEvent((targetPath: string) => {
+    navigateToPath(targetPath)
+  })
+
   React.useEffect(() => {
     const timers: number[] = []
     for (const message of agent.messages) {
@@ -569,14 +599,14 @@ function EveAgentDock() {
         const target = extractNavigateTarget(part)
         if (!target) continue
         handledNavCallsRef.current.add(part.callId)
-        navigateToPath(target.path)
+        onNavigateTool(target.path)
         timers.push(window.setTimeout(() => setOpen(false), 550))
       }
     }
     return () => {
       for (const id of timers) window.clearTimeout(id)
     }
-  }, [agent.messages, navigateToPath])
+  }, [agent.messages])
 
   const playKeystroke = React.useCallback(() => {
     const now = performance.now()
@@ -591,7 +621,7 @@ function EveAgentDock() {
       const trimmed = text.trim()
       if (!trimmed || isResuming) return
       if (!open) {
-        setOpen(true)
+        openDrawer()
       }
       setDraft("")
       play("send")
@@ -603,20 +633,28 @@ function EveAgentDock() {
         // Error surfaced cleanly via agent.error
       }
     },
-    [agent, isResuming, open, pathname, play]
+    [agent, isResuming, open, openDrawer, pathname, play]
   )
+
+  const handleAskEveEvent = useEffectEvent((prompt: string) => {
+    void sendText(prompt)
+  })
+
+  const handleOpenAgentEvent = useEffectEvent(() => {
+    play("open")
+    openDrawer()
+  })
 
   React.useEffect(() => {
     function onAskEve(event: Event) {
       const detail = (event as CustomEvent<{ prompt?: string }>).detail
       const prompt = detail?.prompt?.trim()
       if (!prompt) return
-      void sendText(prompt)
+      handleAskEveEvent(prompt)
     }
 
     function onOpenAgent() {
-      play("open")
-      setOpen(true)
+      handleOpenAgentEvent()
     }
 
     window.addEventListener("noobships:ask-eve", onAskEve)
@@ -625,7 +663,7 @@ function EveAgentDock() {
       window.removeEventListener("noobships:ask-eve", onAskEve)
       window.removeEventListener("noobships:open-agent", onOpenAgent)
     }
-  }, [play, sendText])
+  }, [])
 
   const handleDockChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const nextValue = event.target.value
@@ -633,7 +671,7 @@ function EveAgentDock() {
     playKeystroke()
     if (nextValue.length > 0 && !open) {
       play("open")
-      setOpen(true)
+      openDrawer()
     }
   }
 
@@ -664,8 +702,8 @@ function EveAgentDock() {
 
   return (
     <>
-      {/* Context-aware floating bottom composer */}
-      {!open ? (
+      {/* Context-aware floating bottom composer preserved via React 19.3 Activity */}
+      <Activity mode={!open ? "visible" : "hidden"}>
         <motion.div
           aria-hidden={!dockVisible}
           initial={false}
@@ -679,6 +717,9 @@ function EveAgentDock() {
         >
           <form
             onSubmit={handleFormSubmit}
+            style={{
+              viewTransitionName: !open && dockVisible ? "agent-dock" : undefined,
+            }}
             className={cn(
               "mx-auto flex w-full max-w-[420px] items-center gap-2.5 rounded-full bg-background/92 ps-2 pe-1.5 py-1.5 ring-1 ring-foreground/14 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-[box-shadow,ring-color] focus-within:ring-foreground/35 dark:shadow-[0_12px_40px_-8px_rgba(0,0,0,0.75)]",
               dockVisible ? "pointer-events-auto" : "pointer-events-none"
@@ -706,7 +747,7 @@ function EveAgentDock() {
                 data-sound="custom"
                 onClick={() => {
                   play("open")
-                  setOpen(true)
+                  openDrawer()
                 }}
                 className="shrink-0 rounded-full border border-line bg-background px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-foreground/40"
               >
@@ -727,7 +768,7 @@ function EveAgentDock() {
               onClick={() => {
                 if (!draft.trim()) {
                   play("open")
-                  setOpen(true)
+                  openDrawer()
                 }
               }}
               className="flex size-7.5 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-85"
@@ -736,15 +777,17 @@ function EveAgentDock() {
             </button>
           </form>
         </motion.div>
-      ) : null}
+      </Activity>
 
-      {/* Responsive UI SDK Drawer */}
+      {/* Responsive UI SDK Drawer with React 19.3 Activity state preservation */}
       <Drawer
         side="bottom"
         open={open}
         onOpenChange={(nextOpen) => {
-          setOpen(nextOpen)
-          if (!nextOpen) {
+          if (nextOpen) {
+            openDrawer()
+          } else {
+            closeDrawer()
             play("click")
           }
         }}
@@ -752,6 +795,7 @@ function EveAgentDock() {
         <DrawerBackdrop className="fixed inset-0 z-50 bg-background/55 backdrop-blur-[3px] transition-opacity duration-200 data-[closed]:opacity-0" />
 
         <DrawerContent
+          keepMounted
           aria-label="Agent"
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex flex-col bg-background/96 text-foreground backdrop-blur-xl outline-none",
@@ -760,76 +804,78 @@ function EveAgentDock() {
             hasMessages ? "sm:h-[min(78vh,580px)]" : "sm:h-auto"
           )}
         >
-          {/* Mobile swipe handle */}
-          <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
-            <DrawerHandle
-              aria-label="Drag to dismiss"
-              className="h-1 w-9 rounded-full bg-border"
-            />
-          </div>
-
-          {/* Quiet monochrome header */}
-          <div
-            className={cn(
-              "flex items-center justify-between px-4 py-3 sm:px-5",
-              hasMessages && "border-b border-line"
-            )}
-          >
-            <div className="flex items-center gap-2.5">
-              {open ? <AgentOrb size={22} state={orbState} /> : null}
-
-              <DrawerTitle className="text-[14px] font-medium tracking-tight text-foreground">
-                Agent
-              </DrawerTitle>
-
-              {isBusy ? (
-                <span
-                  ref={morphChanges}
-                  data-lunato="roll"
-                  data-lunato-feel="calm"
-                  className="text-[12.5px] text-muted-foreground"
-                >
-                  {statusText}
-                </span>
-              ) : null}
-            </div>
-
-            <div className="flex items-center gap-1">
-              {hasMessages ? (
-                <button
-                  type="button"
-                  data-sound="custom"
-                  onClick={handleReset}
-                  aria-label="New conversation"
-                  className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                >
-                  <RotateCcwIcon className="size-3.5" />
-                </button>
-              ) : null}
-
-              <DrawerClose
-                data-sound="custom"
-                aria-label="Close"
-                className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              >
-                <XIcon className="size-4" />
-              </DrawerClose>
-            </div>
-          </div>
-
-          {/* Body: Empty state OR official shadcn MessageScroller + Message + Bubble + Trace + Streamdown */}
-          {!hasMessages ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-6 py-8 sm:py-10">
-              {open ? <AgentOrb size={72} state="idle" /> : null}
-              <div className="w-full border-y border-dashed border-line px-5 py-6 sm:px-6 sm:py-8">
-                <p className="text-center text-[clamp(1.75rem,5.2vw,2.4rem)] font-medium tracking-[-0.045em] leading-[1.06] text-foreground">
-                  Ask anything
-                  <br />
-                  about Salman.
-                </p>
+          <Activity mode={drawerActive ? "visible" : "hidden"}>
+            <div className="flex min-h-0 flex-1 flex-col">
+              {/* Mobile swipe handle */}
+              <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
+                <DrawerHandle
+                  aria-label="Drag to dismiss"
+                  className="h-1 w-9 rounded-full bg-border"
+                />
               </div>
-            </div>
-          ) : (
+
+              {/* Quiet monochrome header */}
+              <div
+                className={cn(
+                  "flex items-center justify-between px-4 py-3 sm:px-5",
+                  hasMessages && "border-b border-line"
+                )}
+              >
+                <div className="flex items-center gap-2.5">
+                  <AgentOrb size={22} state={orbState} paused={!open} />
+
+                  <DrawerTitle className="text-[14px] font-medium tracking-tight text-foreground">
+                    Agent
+                  </DrawerTitle>
+
+                  {isBusy ? (
+                    <span
+                      ref={morphChanges}
+                      data-lunato="roll"
+                      data-lunato-feel="calm"
+                      className="text-[12.5px] text-muted-foreground"
+                    >
+                      {statusText}
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="flex items-center gap-1">
+                  {hasMessages ? (
+                    <button
+                      type="button"
+                      data-sound="custom"
+                      onClick={handleReset}
+                      aria-label="New conversation"
+                      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    >
+                      <RotateCcwIcon className="size-3.5" />
+                    </button>
+                  ) : null}
+
+                  <DrawerClose
+                    data-sound="custom"
+                    aria-label="Close"
+                    className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <XIcon className="size-4" />
+                  </DrawerClose>
+                </div>
+              </div>
+
+              {/* Body: Empty state OR official shadcn MessageScroller + Message + Bubble + Trace + Streamdown */}
+              {!hasMessages ? (
+                <div className="flex flex-1 flex-col items-center justify-center gap-6 py-8 sm:py-10">
+                  <AgentOrb size={72} state="idle" paused={!open} />
+                  <div className="w-full border-y border-dashed border-line px-5 py-6 sm:px-6 sm:py-8">
+                    <p className="text-center text-[clamp(1.75rem,5.2vw,2.4rem)] font-medium tracking-[-0.045em] leading-[1.06] text-foreground">
+                      Ask anything
+                      <br />
+                      about Salman.
+                    </p>
+                  </div>
+                </div>
+              ) : (
             <MessageScrollerProvider>
               <MessageScroller className="flex-1 min-h-0">
                 <MessageScrollerViewport className="px-4 py-5 sm:px-5">
@@ -1003,6 +1049,8 @@ function EveAgentDock() {
               )}
             </div>
           </form>
+            </div>
+          </Activity>
         </DrawerContent>
       </Drawer>
     </>

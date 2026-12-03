@@ -30,17 +30,12 @@ function getTargetScrollTop(target: HTMLElement): number {
 
 function useTocScrollSpy(items: readonly TocItem[]) {
   const [activeId, setActiveId] = React.useState(items[0]?.id ?? "")
-  const activeIdRef = React.useRef(activeId)
   const lockRef = React.useRef<{
     id: string
     targetY: number
     timeoutId: number | null
   } | null>(null)
   const rafRef = React.useRef<number | null>(null)
-
-  React.useEffect(() => {
-    activeIdRef.current = activeId
-  }, [activeId])
 
   const clearLock = React.useCallback(() => {
     const lock = lockRef.current
@@ -50,6 +45,12 @@ function useTocScrollSpy(items: readonly TocItem[]) {
     }
     lockRef.current = null
   }, [])
+
+  const syncActiveId = React.useEffectEvent((nextId: string) => {
+    if (nextId !== activeId) {
+      setActiveId(nextId)
+    }
+  })
 
   React.useEffect(() => {
     const elements = items
@@ -79,10 +80,7 @@ function useTocScrollSpy(items: readonly TocItem[]) {
         current = elements[elements.length - 1].id
       }
 
-      if (current !== activeIdRef.current) {
-        activeIdRef.current = current
-        setActiveId(current)
-      }
+      syncActiveId(current)
     }
 
     const onScroll = () => {
@@ -136,7 +134,6 @@ function useTocScrollSpy(items: readonly TocItem[]) {
       const targetY = getTargetScrollTop(target)
       const distance = Math.abs(window.scrollY - targetY)
 
-      activeIdRef.current = itemId
       setActiveId(itemId)
       window.history.replaceState(null, "", `#${itemId}`)
 

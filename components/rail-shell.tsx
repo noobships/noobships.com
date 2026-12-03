@@ -1,14 +1,19 @@
 import * as React from "react"
+import { ViewTransition } from "react"
 import { cn } from "cn"
+
+import { PageTransition } from "@/components/page-transition"
 
 function StructuredFrame({
   sidebar,
   children,
   className,
+  transitionKey,
 }: {
   sidebar?: React.ReactNode
   children: React.ReactNode
   className?: string
+  transitionKey?: string
 }) {
   return (
     <div
@@ -19,10 +24,29 @@ function StructuredFrame({
       )}
     >
       <aside className="hidden min-[1160px]:flex min-[1160px]:items-start min-[1160px]:justify-end pe-7 pt-8 xl:pe-10">
-        {sidebar}
+        {sidebar ? (
+          <ViewTransition
+            key={transitionKey ? `sidebar-${transitionKey}` : undefined}
+            enter={{
+              "nav-forward": "vt-sidebar-in",
+              "nav-back": "vt-sidebar-in",
+              default: "none",
+            }}
+            exit={{
+              "nav-forward": "vt-sidebar-out",
+              "nav-back": "vt-sidebar-out",
+              default: "none",
+            }}
+            default="none"
+          >
+            {sidebar}
+          </ViewTransition>
+        ) : null}
       </aside>
       <div className="mx-auto flex w-full max-w-[768px] min-w-0 flex-col border-x border-line min-[1160px]:mx-0">
-        {children}
+        <PageTransition key={transitionKey}>
+          <div className="flex flex-1 flex-col">{children}</div>
+        </PageTransition>
       </div>
       <div className="hidden min-[1160px]:block" aria-hidden="true" />
     </div>

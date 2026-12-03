@@ -11,7 +11,6 @@ import { ArticleBlocks, slugifyHeading } from "@/components/article-blocks"
 import { AskEveButton } from "@/components/ask-eve-button"
 import { MarkdownIcon } from "@/components/brand-icons"
 import { JsonLd } from "@/components/json-ld"
-import { PageTransition } from "@/components/page-transition"
 import { StructuredFrame } from "@/components/rail-shell"
 import { TableOfContents, type TocItem } from "@/components/table-of-contents"
 
@@ -77,10 +76,10 @@ export default async function BlogPostPage({ params }: PostPageProps) {
   return (
     <>
       <JsonLd data={articleJsonLd} />
-      <PageTransition>
-        <StructuredFrame
-          sidebar={
-            <div className="sticky top-[calc(var(--header-height)+2rem)] w-40 space-y-6 self-start xl:w-44">
+      <StructuredFrame
+        transitionKey={`post-${post.slug}`}
+        sidebar={
+          <div className="sticky top-[calc(var(--header-height)+2rem)] w-40 space-y-6 self-start xl:w-44">
               <Link
                 href="/writing"
                 transitionTypes={["nav-back"]}
@@ -161,7 +160,6 @@ export default async function BlogPostPage({ params }: PostPageProps) {
             </Link>
           </div>
         </StructuredFrame>
-      </PageTransition>
     </>
   )
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import type {
   OrbColorValues,
@@ -72,10 +72,10 @@ export const ShaderOrb = ({
 }: ShaderOrbProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [paintedKey, setPaintedKey] = useState<string | null>(null);
-  const onFirstFrameRef = useRef(onFirstFrame);
-  useEffect(() => {
-    onFirstFrameRef.current = onFirstFrame;
-  }, [onFirstFrame]);
+  const handleFirstFrame = useEffectEvent(() => {
+    setPaintedKey(variant.key);
+    onFirstFrame?.();
+  });
   const drive = useRef<OrbDrive>({
     colors,
     params,
@@ -117,10 +117,7 @@ export const ShaderOrb = ({
       canvas,
       drive: () => drive.current,
       maxDpr,
-      onFirstFrame: () => {
-        setPaintedKey(variant.key);
-        onFirstFrameRef.current?.();
-      },
+      onFirstFrame: handleFirstFrame,
       pauseOffscreen,
       variant,
     });

@@ -1,6 +1,5 @@
 import { absoluteUrl } from "@/lib/site-url"
 import { JsonLd } from "@/components/json-ld"
-import { PageTransition } from "@/components/page-transition"
 import { ExperienceSection } from "@/components/portfolio/experience-section"
 import { GitHubCoverSection } from "@/components/portfolio/github-cover-section"
 import { ProfileHeader } from "@/components/portfolio/profile-header"
@@ -31,22 +30,21 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={profilePageJsonLd} />
-      <PageTransition>
-        <StructuredFrame
-          sidebar={<TableOfContents items={HOME_TOC} size="home" />}
-        >
-          <GitHubCoverSection />
-          <ProfileHeader />
-          <SectionDivider />
-          <ProjectsSection />
-          <SectionDivider />
-          <WritingSection />
-          <SectionDivider />
-          <ExperienceSection />
-          <SectionDivider />
-          <StackAndAchievementsSection />
-        </StructuredFrame>
-      </PageTransition>
+      <StructuredFrame
+        transitionKey="home"
+        sidebar={<TableOfContents items={HOME_TOC} size="home" />}
+      >
+        <GitHubCoverSection />
+        <ProfileHeader />
+        <SectionDivider />
+        <ProjectsSection />
+        <SectionDivider />
+        <WritingSection />
+        <SectionDivider />
+        <ExperienceSection />
+        <SectionDivider />
+        <StackAndAchievementsSection />
+      </StructuredFrame>
     </>
   )
 }

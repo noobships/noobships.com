@@ -5,7 +5,6 @@ import { ArrowLeft } from "lucide-react"
 import { BLOG_POSTS } from "@/data/posts"
 import { AskEveButton } from "@/components/ask-eve-button"
 import { EditorialCover } from "@/components/editorial-cover"
-import { PageTransition } from "@/components/page-transition"
 import {
   SectionBlock,
   SectionHeader,
@@ -21,21 +20,21 @@ export const metadata: Metadata = {
 
 export default function WritingIndexPage() {
   return (
-    <PageTransition>
-      <StructuredFrame
-        sidebar={
-          <div className="sticky top-[calc(var(--header-height)+2rem)] w-40 self-start xl:w-44">
-            <Link
-              href="/"
-              transitionTypes={["nav-back"]}
-              className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <ArrowLeft className="size-3.5" />
-              <span>Portfolio</span>
-            </Link>
-          </div>
-        }
-      >
+    <StructuredFrame
+      transitionKey="writing-index"
+      sidebar={
+        <div className="sticky top-[calc(var(--header-height)+2rem)] w-40 self-start xl:w-44">
+          <Link
+            href="/"
+            transitionTypes={["nav-back"]}
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" />
+            <span>Portfolio</span>
+          </Link>
+        </div>
+      }
+    >
         <div className="border-b border-line px-5 py-3 min-[1160px]:hidden sm:px-7">
           <Link
             href="/"
@@ -93,6 +92,5 @@ export default function WritingIndexPage() {
           </div>
         </SectionBlock>
       </StructuredFrame>
-    </PageTransition>
   )
 }

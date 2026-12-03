@@ -57,6 +57,7 @@ function SiteHeader() {
       <div className="relative mx-auto flex h-full w-full max-w-[768px] items-center justify-between gap-4 border-x border-line px-5 sm:px-7">
         <Link
           href="/"
+          transitionTypes={pathname === "/" ? undefined : ["nav-back"]}
           className="text-[16px] font-bold tracking-[-0.035em] text-foreground transition-opacity hover:opacity-75"
         >
           {SITE_CONFIG.handle}
