@@ -526,7 +526,7 @@ function EveAgentDock() {
           el.scrollIntoView({ behavior: "smooth", block: "start" })
         }
       } else {
-        router.push(targetPath as never)
+        router.push(targetPath as never, { transitionTypes: ["nav-forward"] })
       }
     },
     [pathname, router]

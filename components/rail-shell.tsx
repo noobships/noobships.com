@@ -18,7 +18,7 @@ function StructuredFrame({
         className
       )}
     >
-      <aside className="hidden min-[1160px]:flex min-[1160px]:justify-end pe-7 pt-8 xl:pe-10">
+      <aside className="hidden min-[1160px]:flex min-[1160px]:items-start min-[1160px]:justify-end pe-7 pt-8 xl:pe-10">
         {sidebar}
       </aside>
       <div className="mx-auto flex w-full max-w-[768px] min-w-0 flex-col border-x border-line min-[1160px]:mx-0">

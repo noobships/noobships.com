@@ -32,6 +32,7 @@ function WritingSection() {
                 <h3 className="text-[17px] font-medium tracking-[-0.02em] text-foreground">
                   <Link
                     href={`/writing/${post.slug}`}
+                    transitionTypes={["nav-forward"]}
                     className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-foreground/40 group-hover:underline-offset-4"
                   >
                     {post.title}

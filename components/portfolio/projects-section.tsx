@@ -1,3 +1,4 @@
+import { ViewTransition } from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
@@ -38,7 +39,13 @@ function ProjectsSection() {
               key={project.id}
               className="group/project relative flex items-start gap-4 px-5 py-6 transition-colors hover:bg-accent/40 sm:px-7"
             >
-              <ProjectMark id={project.id} className="mt-0.5" />
+              <ViewTransition
+                name={`project-mark-${project.id}`}
+                share="morph"
+                default="none"
+              >
+                <ProjectMark id={project.id} className="mt-0.5" />
+              </ViewTransition>
 
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -46,6 +53,7 @@ function ProjectsSection() {
                     <h3 className="text-[16px] font-medium tracking-[-0.015em] text-foreground">
                       <Link
                         href={`/projects/${project.id}`}
+                        transitionTypes={["nav-forward"]}
                         className="after:absolute after:inset-0 group-hover/project:underline group-hover/project:decoration-foreground/40 group-hover/project:underline-offset-4"
                       >
                         {project.name}

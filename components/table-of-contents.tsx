@@ -169,6 +169,7 @@ function TableOfContents({
   size = "home",
   className,
 }: TableOfContentsProps) {
+  const instanceId = React.useId()
   const { activeId, scrollToItem } = useTocScrollSpy(items)
 
   return (
@@ -186,7 +187,7 @@ function TableOfContents({
             <li key={item.id} className="relative">
               {isActive ? (
                 <motion.span
-                  layoutId={`toc-indicator-${size}`}
+                  layoutId={`toc-indicator-${size}-${instanceId}`}
                   transition={{ type: "spring", stiffness: 520, damping: 40 }}
                   aria-hidden="true"
                   className="absolute inset-y-1.5 start-0 w-[2px] rounded-full bg-foreground"

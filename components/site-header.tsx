@@ -50,7 +50,10 @@ function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 h-(--header-height) w-full border-b border-line bg-background/90 backdrop-blur-md">
+    <header
+      style={{ viewTransitionName: "site-header" }}
+      className="sticky top-0 z-30 h-(--header-height) w-full border-b border-line bg-background/90 backdrop-blur-md"
+    >
       <div className="relative mx-auto flex h-full w-full max-w-[768px] items-center justify-between gap-4 border-x border-line px-5 sm:px-7">
         <Link
           href="/"
