@@ -41,7 +41,7 @@ function SiteFooter() {
                 llms.txt
               </a>
               <a
-                href="https://github.com/noobships/noobships.com"
+                href={SITE_CONFIG.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="link-underline w-fit"

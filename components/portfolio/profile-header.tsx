@@ -251,7 +251,11 @@ const LiveKarachiTime = React.memo(function LiveKarachiTime() {
           value={clock.period}
           className="ms-1.5 inline-block min-w-[2ch] text-muted-foreground"
         />
-        <span className="ms-1 text-muted-foreground">PKT</span>
+        {SITE_CONFIG.timezoneLabel ? (
+          <span className="ms-1 text-muted-foreground">
+            {SITE_CONFIG.timezoneLabel}
+          </span>
+        ) : null}
       </span>
       <InlineScript html={inlineScript} />
     </div>

@@ -32,8 +32,8 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_CONFIG.name, url: SITE_CONFIG.githubUrl }],
   creator: SITE_CONFIG.name,
   keywords: [
-    "Muhammad Salman Farooq",
-    "noobships",
+    SITE_CONFIG.name,
+    SITE_CONFIG.handle,
     "Design Engineer",
     "Product Designer and Engineer",
     "ReacherX",
@@ -92,8 +92,10 @@ function getGlobalJsonLd() {
         email: `mailto:${SITE_CONFIG.email}`,
         address: {
           "@type": "PostalAddress",
-          addressLocality: "Karachi",
-          addressCountry: "PK",
+          addressLocality: SITE_CONFIG.location,
+          ...(SITE_CONFIG.location === "Karachi, Pakistan"
+            ? { addressCountry: "PK" }
+            : {}),
         },
         sameAs: [
           SITE_CONFIG.xUrl,
